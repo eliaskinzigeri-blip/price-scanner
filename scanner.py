@@ -8,14 +8,19 @@ Alerte Discord quand un article :
 
 Bibliotheque standard uniquement (tourne avec le Python "embeddable" de Windows).
 Usage :
-  python scanner.py                        -> un passage, alertes envoyees sur Discord
-  python scanner.py --dry-run              -> un passage, alertes affichees seulement
-  python scanner.py --only dom1,dom2       -> ne scanner que ces boutiques
-  python scanner.py --test-discord         -> envoie un message de test
+  python scanner.py                                    -> un passage complet (mode historique)
+  python scanner.py --dry-run                          -> un passage, alertes affichees seulement
+  python scanner.py --only dom1,dom2                   -> ne scanner que ces boutiques
+  python scanner.py --fetch --shard I/N --out DIR      -> lecture seule d'un shard vers DIR
+  python scanner.py --process DIR [--dry-run]          -> traitement des fichiers lus dans DIR
+  python scanner.py --test-discord                     -> envoie un message de test
 """
 import argparse
 import concurrent.futures
+import contextlib
 import email.utils
+import gzip
+import inspect
 import json
 import os
 import random
@@ -58,13 +63,18 @@ DEFAULTS = {
     "stable_days": 14,         # erreur sans prix barre ni autre boutique pour comparer : prix stable depuis 14 j
     "market_ratio": 0.7,       # erreur confirmee si les autres boutiques le vendent >= 1/(1-0.7) fois plus cher
     "promo_match": 0.8,        # le prix barre affiche doit valoir au moins 80 % du prix habituel
-    "history_days": 30,        # jours gardes en memoire
+    "history_days": 21,        # jours gardes en memoire
     "max_pages": 80,           # pages max par boutique
     "request_pause": 2,        # pause entre pages WooCommerce (s)
     "shopify_pause": 12,       # Shopify bloque (429) les lectures trop rapides
+    "fetch_pause": 3.0,        # pause entre pages en mode --fetch (Shopify et WooCommerce)
     "workers": 6,              # nombre de boutiques lues en parallele
     "import_tax": 0.25,        # TVA + frais de douane hors UE (Royaume-Uni, US, Japon...)
-    "fx": {"EUR": 1.0, "GBP": 1.17, "USD": 0.93, "JPY": 0.0061, "CHF": 1.06, "SEK": 0.087, "DKK": 0.134, "PLN": 0.23},
+    "fx": {
+        "EUR": 1.0, "GBP": 1.17, "USD": 0.93, "JPY": 0.0061,
+        "CHF": 1.06, "SEK": 0.087, "DKK": 0.134, "PLN": 0.23,
+        "AUD": 0.61, "NZD": 0.56, "NOK": 0.085, "HKD": 0.12, "SGD": 0.69,
+    },
     "heartbeat_hour_utc": 7,   # resume quotidien sur Discord
 }
 
@@ -117,30 +127,45 @@ def _retry_after(headers, default=20, cap=45):
     return default
 
 
-def http_get_json(url, timeout=25):
+def http_get_json(url, timeout=25, retries_429=1, retry_429_default=20, retry_429_cap=45):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    for attempt in range(2):
+    n_429 = 0
+    n_other = 0
+    while True:
         try:
             with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as r:
                 return json.loads(r.read().decode("utf-8", "replace"))
         except urllib.error.HTTPError as e:
-            if attempt == 0 and e.code == 429:
-                time.sleep(_retry_after(e.headers))
+            if e.code == 429 and n_429 < retries_429:
+                n_429 += 1
+                time.sleep(_retry_after(e.headers, default=retry_429_default, cap=retry_429_cap))
                 continue
-            if attempt == 0 and 500 <= e.code < 600:
+            if 500 <= e.code < 600 and n_other < 1:
+                n_other += 1
                 time.sleep(5)
                 continue
             raise
         except urllib.error.URLError as e:
-            if attempt == 0 and isinstance(e.reason, (TimeoutError, socket.timeout)):
+            if isinstance(e.reason, (TimeoutError, socket.timeout)) and n_other < 1:
+                n_other += 1
                 time.sleep(5)
                 continue
             raise
         except (TimeoutError, socket.timeout):
-            if attempt == 0:
+            if n_other < 1:
+                n_other += 1
                 time.sleep(5)
                 continue
             raise
+
+
+def _get_json(url, cfg):
+    """Appelle http_get_json avec les regles de reessai adaptees au mode courant."""
+    if cfg.get("_fetch_mode"):
+        sig = inspect.signature(http_get_json)
+        if "retries_429" in sig.parameters:
+            return http_get_json(url, retries_429=3, retry_429_default=60, retry_429_cap=90)
+    return http_get_json(url)
 
 
 def num(v):
@@ -165,9 +190,12 @@ def items_shopify(shop, cfg, info=None):
     base = shop["endpoint"].split("?")[0]
     domain = urllib.parse.urlsplit(base).netloc
     max_p = shop.get("max_pages", cfg["max_pages"])
+    pause = cfg.get("fetch_pause", DEFAULTS["fetch_pause"]) if cfg.get("_fetch_mode") else cfg["shopify_pause"]
     for page in range(1, max_p + 1):
         try:
-            data = http_get_json("%s?limit=250&page=%d" % (base, page))
+            data = _get_json("%s?limit=250&page=%d" % (base, page), cfg)
+            if info is not None:
+                info["pages"] = page
             products = data.get("products") or []
             if not products:
                 return
@@ -198,16 +226,19 @@ def items_shopify(shop, cfg, info=None):
             if info is not None:
                 info["truncated"] = max_p
             return
-        time.sleep(cfg["shopify_pause"])
+        time.sleep(pause)
 
 
 def items_woo(shop, cfg, info=None):
     base = shop["endpoint"].split("?")[0]
     domain = urllib.parse.urlsplit(base).netloc
     max_p = shop.get("max_pages", cfg["max_pages"])
+    pause = cfg.get("fetch_pause", DEFAULTS["fetch_pause"]) if cfg.get("_fetch_mode") else cfg["request_pause"]
     for page in range(1, max_p + 1):
         try:
-            products = http_get_json("%s?per_page=100&page=%d" % (base, page))
+            products = _get_json("%s?per_page=100&page=%d" % (base, page), cfg)
+            if info is not None:
+                info["pages"] = page
             if not products:
                 return
             for p in products:
@@ -240,7 +271,7 @@ def items_woo(shop, cfg, info=None):
             if info is not None:
                 info["truncated"] = max_p
             return
-        time.sleep(cfg["request_pause"])
+        time.sleep(pause)
 
 
 READERS = {"shopify": items_shopify, "woocommerce": items_woo}
@@ -256,6 +287,200 @@ def fetch_shop(shop, cfg):
     else:
         items = list(reader(shop, cfg))
     return items, info.get("truncated"), time.time() - t0
+
+
+def _is_http_429(exc):
+    """Indique si une exception (eventuellement encapsulee dans PageError) est un HTTP 429."""
+    if isinstance(exc, PageError):
+        exc = exc.err
+    return isinstance(exc, urllib.error.HTTPError) and exc.code == 429
+
+
+def parse_shard(spec):
+    """Analyse une specification de shard I/N et renvoie (I, N)."""
+    parts = str(spec).split("/")
+    if len(parts) != 2:
+        raise ValueError("format de shard invalide : %s (attendu I/N)" % spec)
+    idx, total = int(parts[0]), int(parts[1])
+    if total <= 0 or idx < 0 or idx >= total:
+        raise ValueError("shard hors bornes : %s" % spec)
+    return idx, total
+
+
+def shop_in_shard(domain, shard_idx, shard_total):
+    """Indique si une boutique appartient au shard I/N."""
+    return (zlib.crc32(domain.encode()) % shard_total) == shard_idx
+
+
+def write_fetched_shop(out_dir, domain, items, pages, truncated):
+    """Ecrit DIR/<domain>.jsonl.gz de maniere atomique (.tmp puis os.replace)."""
+    gz_path = os.path.join(out_dir, "%s.jsonl.gz" % domain)
+    tmp_path = gz_path + ".tmp"
+    header = {
+        "domain": domain,
+        "n": len(items),
+        "pages": pages,
+        "trunc": bool(truncated),
+    }
+    try:
+        with gzip.open(tmp_path, "wt", encoding="utf-8") as f:
+            f.write(json.dumps(header, ensure_ascii=False, separators=(",", ":")) + "\n")
+            for it in items:
+                row = [
+                    it["key"],
+                    it["title"],
+                    it.get("brand", ""),
+                    it["price"],
+                    it["compare"],
+                    1 if it["available"] else 0,
+                    it["url"],
+                    it["image"],
+                    it.get("currency"),
+                ]
+                f.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+        os.replace(tmp_path, gz_path)
+    except Exception:
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def write_fetch_error(out_dir, domain, msg):
+    """Ecrit DIR/<domain>.err (une ligne) de maniere atomique."""
+    err_path = os.path.join(out_dir, "%s.err" % domain)
+    tmp_path = err_path + ".tmp"
+    line = " ".join(str(msg).splitlines()).strip() or "erreur inconnue"
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            f.write(line + "\n")
+        os.replace(tmp_path, err_path)
+    except Exception:
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+@contextlib.contextmanager
+def open_fetched_shop(gz_path):
+    """Ouvre un .jsonl.gz et fournit (en-tete, generateur d'articles en flux)."""
+    with gzip.open(gz_path, "rt", encoding="utf-8") as f:
+        first = f.readline()
+        if not first:
+            raise ValueError("fichier vide")
+        header = json.loads(first)
+        if not isinstance(header, dict):
+            raise ValueError("en-tete invalide")
+
+        def _iter_items():
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                row = json.loads(line)
+                yield {
+                    "key": row[0],
+                    "title": row[1],
+                    "brand": row[2],
+                    "price": row[3],
+                    "compare": row[4],
+                    "available": bool(row[5]),
+                    "url": row[6],
+                    "image": row[7],
+                    "currency": row[8] if len(row) > 8 else None,
+                }
+
+        yield header, _iter_items()
+
+
+def run_fetch(shard, out_dir, budget_min=40, only=None):
+    """Mode lecture : lit un shard de boutiques sequentiellement vers DIR (sans state ni Discord)."""
+    shard_idx, shard_total = parse_shard(shard)
+    cfg = dict(DEFAULTS)
+    cfg.update(load_json(SETTINGS_FILE, {}))
+    cfg["_fetch_mode"] = True
+    shops_cfg = load_json(SHOPS_FILE, {"niches": []})
+    os.makedirs(out_dir, exist_ok=True)
+
+    if isinstance(only, str):
+        only = {d.strip() for d in only.split(",") if d.strip()}
+    elif only is not None:
+        only = set(only)
+
+    shops = []
+    seen_doms = set()
+    for niche in shops_cfg.get("niches", []):
+        for shop in niche.get("shops", []):
+            domain = shop["domain"]
+            if domain in seen_doms:
+                continue
+            if only is not None and domain not in only:
+                continue
+            if not READERS.get(shop.get("platform", "shopify")):
+                continue
+            if not shop_in_shard(domain, shard_idx, shard_total):
+                continue
+            seen_doms.add(domain)
+            shops.append(shop)
+    random.shuffle(shops)
+
+    t_start = time.time()
+    budget_sec = float(budget_min) * 60.0
+    ok_count = 0
+    err_count = 0
+    unread_count = 0
+    total_items = 0
+    consecutive_429 = 0
+
+    for idx, shop in enumerate(shops):
+        domain = shop["domain"]
+        if time.time() - t_start >= budget_sec:
+            unread_count += 1
+            log("non lue : budget (%s)" % domain)
+            continue
+        if idx > 0:
+            if consecutive_429 >= 2:
+                log("pause 120s apres %d erreurs 429 consecutives" % consecutive_429)
+                time.sleep(120)
+                consecutive_429 = 0
+                if time.time() - t_start >= budget_sec:
+                    unread_count += 1
+                    log("non lue : budget (%s)" % domain)
+                    continue
+            else:
+                time.sleep(1)
+        reader = READERS[shop.get("platform", "shopify")]
+        info = {}
+        t0 = time.time()
+        try:
+            if reader in (items_shopify, items_woo):
+                items = list(reader(shop, cfg, info))
+            else:
+                items = list(reader(shop, cfg))
+            elapsed = time.time() - t0
+            write_fetched_shop(out_dir, domain, items, info.get("pages", 0), info.get("truncated"))
+            n = len(items)
+            ok_count += 1
+            total_items += n
+            consecutive_429 = 0
+            log("ok %s : %d articles en %ds" % (domain, n, elapsed))
+        except Exception as e:  # noqa
+            err_msg = " ".join(str(e).splitlines()).strip() or type(e).__name__
+            write_fetch_error(out_dir, domain, err_msg)
+            err_count += 1
+            if _is_http_429(e):
+                consecutive_429 += 1
+            else:
+                consecutive_429 = 0
+            log("ERREUR %s : %s" % (domain, err_msg))
+
+    log("lecture terminee : %d boutiques lues, %d en erreur, %d non lues, %d articles"
+        % (ok_count, err_count, unread_count, total_items))
 
 
 # ---------------------------------------------------------------- meme modele dans d'autres boutiques
@@ -410,7 +635,116 @@ def post_discord(payload, dry):
 
 # ---------------------------------------------------------------- passage principal
 
-def run(dry=False, only=None):
+def process_shop(items, shop, niche, ratio, floor, cfg, items_state, alerts,
+                 dom_id, n_doms, cur_market, prev_market, today, watch_drop, dry):
+    """Traite les articles d'une boutique (historique, marche croise, alertes)."""
+    cur = shop.get("currency", "EUR")
+    n = 0
+    sent_strong = 0
+    sent_watch = 0
+    for it in items:
+        n += 1
+        if it["price"] is None or it["price"] <= 0:
+            continue
+        c = it.get("currency") or cur
+        fx = cfg["fx"].get(c)
+        if fx is None:
+            continue
+        price = it["price"] * fx
+        compare = it["compare"] * fx if it["compare"] else None
+        it["price_eur"] = price
+        it["compare_eur"] = compare
+        h = model_key(it["title"]) if price >= 15 else None
+        if h is not None:
+            k = (h << 7) | dom_id
+            if k not in cur_market or price < cur_market[k]:
+                cur_market[k] = round(price)
+        st = items_state.get(it["key"])
+        big = max(price, compare or 0) >= floor
+        if st is None and not big:
+            continue  # article trop bon marche pour jamais donner une alerte
+        if st is None:
+            st = items_state[it["key"]] = {"d": [], "day": "", "seen": today}
+        # historique : un prix par jour (le plus haut de la journee)
+        if st["day"] != today:
+            st["d"].append(round(price, 2))
+            st["d"] = st["d"][-cfg["history_days"]:]
+            st["day"] = today
+        else:
+            st["d"][-1] = max(st["d"][-1], round(price, 2))
+        past = st["d"][:-1]
+        st["last"] = round(price, 2)
+        usual, source = None, None
+        if len(past) >= cfg["min_history_days"]:
+            usual = statistics.median(past)
+            source = "historique de la boutique (%d jours)" % len(past)
+        cost = price * (1 + cfg["import_tax"]) if shop.get("non_eu") else price
+        if not usual or not it["available"] or cost > cfg["max_price"]:
+            continue
+        if 1 - price / usual < watch_drop:
+            continue
+        # --- est-ce une vraie aubaine ou la correction d'un prix gonfle ?
+        promo = bool(compare and compare > price and compare >= usual * cfg["promo_match"])
+        others = market_prices(h, dom_id, n_doms, cur_market, prev_market) if h is not None else {}
+        ref = statistics.median(others.values()) if others else None
+        why = None
+        if ref is not None and price > ref * (1 - cfg["market_ratio"]):
+            why = "les autres boutiques le vendent environ %.0f EUR" % ref
+        elif ref is None and not promo:
+            stable = len(past) >= cfg["stable_days"] and max(past) <= min(past) * 1.1
+            if cfg["require_promo"] or not stable:
+                why = "baisse sans prix barre, prix habituel connu depuis %d j seulement" % len(past)
+        if why:
+            if st.get("skip") != round(price, 2):
+                st["skip"] = round(price, 2)
+                log("ignore %s %.2f (habituel %.2f) : %s" % (it["key"], price, usual, why))
+            continue
+        if ref is not None:
+            usual = min(usual, ref)  # la revente se base sur le prix du marche
+            source = "%s ; %d autre(s) boutique(s) le vendent ~%s" % (source, len(others), fmt(ref))
+        if promo:
+            it["kind"] = "promo"
+        elif ref is not None:
+            it["kind"] = "erreur_confirmee"
+        else:
+            it["kind"] = "erreur_possible"
+        drop, resale, profit = evaluate(price, usual, ratio, cfg)
+        profit -= cost - price
+        if drop >= cfg["min_drop"] and profit >= cfg["min_profit"]:
+            level = "fort"
+        elif drop >= cfg["watch_drop"] and profit >= cfg["watch_profit"]:
+            level = "surveiller"
+        else:
+            continue
+        prev = alerts.get(it["key"])
+        if prev is not None:
+            prev_price, prev_level = (prev[0], prev[1]) if (isinstance(prev, (list, tuple)) and len(prev) >= 2) else (prev, "fort")
+            upgrade = (prev_level == "surveiller" and level == "fort")
+            if price >= prev_price * 0.9 and not upgrade:
+                continue  # deja signale a ce prix
+        alerts[it["key"]] = [round(price, 2), level]
+        it["level"] = level
+        em = make_embed(it, niche, shop, usual, source, drop, resale, profit, c, cfg, level=level)
+        if not post_discord({"username": "Scanner bons plans", "embeds": [em]}, dry):
+            # message non parti : on n'enregistre pas l'alerte, elle sera retentee au prochain passage
+            if prev is None:
+                alerts.pop(it["key"], None)
+            else:
+                alerts[it["key"]] = prev
+            continue
+        if level == "fort":
+            sent_strong += 1
+        else:
+            sent_watch += 1
+        log("ALERTE (%s) %s %.2f (habituel %.2f, -%d%%, benef %.0f)"
+            % (level, it["key"], price, usual, round(drop * 100), profit))
+    return n, sent_strong, sent_watch
+
+
+def run(dry=False, only=None, process_dir=None):
+    if process_dir is not None and not os.path.isdir(process_dir):
+        log("dossier introuvable : %s (aucun traitement effectue)" % process_dir)
+        return
     cfg = dict(DEFAULTS)
     cfg.update(load_json(SETTINGS_FILE, {}))
     shops_cfg = load_json(SHOPS_FILE, {"niches": []})
@@ -435,6 +769,8 @@ def run(dry=False, only=None):
     scanned = 0
     ok_count = 0
     err_count = 0
+    unread_count = 0
+    items_read = 0
 
     if isinstance(only, str):
         only = {d.strip() for d in only.split(",") if d.strip()}
@@ -453,143 +789,110 @@ def run(dry=False, only=None):
             if not READERS.get(shop.get("platform", "shopify")):
                 continue
             tasks.append((niche, ratio, floor, shop))
-    random.shuffle(tasks)
 
-    max_workers = max(1, int(cfg.get("workers", 6)))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-        futs = {pool.submit(fetch_shop, shop, cfg): (niche, ratio, floor, shop) for niche, ratio, floor, shop in tasks}
-        for fut in concurrent.futures.as_completed(futs):
-            niche, ratio, floor, shop = futs[fut]
-            cur = shop.get("currency", "EUR")
-            try:
-                items, truncated, elapsed = fut.result()
-                if truncated:
-                    log("ATTENTION %s : catalogue tronque a %d pages" % (shop["domain"], truncated))
-                n = 0
-                for it in items:
-                    n += 1
-                    if it["price"] is None or it["price"] <= 0:
-                        continue
-                    c = it.get("currency") or cur
-                    fx = cfg["fx"].get(c)
-                    if fx is None:
-                        continue
-                    price = it["price"] * fx
-                    compare = it["compare"] * fx if it["compare"] else None
-                    it["price_eur"] = price
-                    it["compare_eur"] = compare
-                    h = model_key(it["title"]) if price >= 15 else None
-                    if h is not None:
-                        k = (h << 7) | dom_ids[shop["domain"]]
-                        if k not in cur_market or price < cur_market[k]:
-                            cur_market[k] = round(price)
-                    st = items_state.get(it["key"])
-                    big = max(price, compare or 0) >= floor
-                    if st is None and not big:
-                        continue  # article trop bon marche pour jamais donner une alerte
-                    if st is None:
-                        st = items_state[it["key"]] = {"d": [], "day": "", "seen": today}
-                    # historique : un prix par jour (le plus haut de la journee)
-                    if st["day"] != today:
-                        st["d"].append(round(price, 2))
-                        st["d"] = st["d"][-cfg["history_days"]:]
-                        st["day"] = today
-                    else:
-                        st["d"][-1] = max(st["d"][-1], round(price, 2))
-                    past = st["d"][:-1]
-                    st["last"] = round(price, 2)
-                    usual, source = None, None
-                    if len(past) >= cfg["min_history_days"]:
-                        usual = statistics.median(past)
-                        source = "historique de la boutique (%d jours)" % len(past)
-                    cost = price * (1 + cfg["import_tax"]) if shop.get("non_eu") else price
-                    if not usual or not it["available"] or cost > cfg["max_price"]:
-                        continue
-                    if 1 - price / usual < watch_drop:
-                        continue
-                    # --- est-ce une vraie aubaine ou la correction d'un prix gonfle ?
-                    promo = bool(compare and compare > price and compare >= usual * cfg["promo_match"])
-                    others = market_prices(h, dom_ids[shop["domain"]], len(doms), cur_market, prev_market) if h is not None else {}
-                    ref = statistics.median(others.values()) if others else None
-                    why = None
-                    if ref is not None and price > ref * (1 - cfg["market_ratio"]):
-                        why = "les autres boutiques le vendent environ %.0f EUR" % ref
-                    elif ref is None and not promo:
-                        stable = len(past) >= cfg["stable_days"] and max(past) <= min(past) * 1.1
-                        if cfg["require_promo"] or not stable:
-                            why = "baisse sans prix barre, prix habituel connu depuis %d j seulement" % len(past)
-                    if why:
-                        if st.get("skip") != round(price, 2):
-                            st["skip"] = round(price, 2)
-                            log("ignore %s %.2f (habituel %.2f) : %s" % (it["key"], price, usual, why))
-                        continue
-                    if ref is not None:
-                        usual = min(usual, ref)  # la revente se base sur le prix du marche
-                        source = "%s ; %d autre(s) boutique(s) le vendent ~%s" % (source, len(others), fmt(ref))
-                    if promo:
-                        it["kind"] = "promo"
-                    elif ref is not None:
-                        it["kind"] = "erreur_confirmee"
-                    else:
-                        it["kind"] = "erreur_possible"
-                    drop, resale, profit = evaluate(price, usual, ratio, cfg)
-                    profit -= cost - price
-                    if drop >= cfg["min_drop"] and profit >= cfg["min_profit"]:
-                        level = "fort"
-                    elif drop >= cfg["watch_drop"] and profit >= cfg["watch_profit"]:
-                        level = "surveiller"
-                    else:
-                        continue
-                    prev = alerts.get(it["key"])
-                    if prev is not None:
-                        prev_price, prev_level = (prev[0], prev[1]) if (isinstance(prev, (list, tuple)) and len(prev) >= 2) else (prev, "fort")
-                        upgrade = (prev_level == "surveiller" and level == "fort")
-                        if price >= prev_price * 0.9 and not upgrade:
-                            continue  # deja signale a ce prix
-                    alerts[it["key"]] = [round(price, 2), level]
-                    it["level"] = level
-                    em = make_embed(it, niche, shop, usual, source, drop, resale, profit, c, cfg, level=level)
-                    if not post_discord({"username": "Scanner bons plans", "embeds": [em]}, dry):
-                        # message non parti : on n'enregistre pas l'alerte, elle sera retentee au prochain passage
-                        if prev is None:
-                            alerts.pop(it["key"], None)
-                        else:
-                            alerts[it["key"]] = prev
-                        continue
-                    if level == "fort":
-                        sent_strong += 1
-                    else:
-                        sent_watch += 1
-                    log("ALERTE (%s) %s %.2f (habituel %.2f, -%d%%, benef %.0f)"
-                        % (level, it["key"], price, usual, round(drop * 100), profit))
-                shop_stats[shop["domain"]] = {"ok": today, "n": n}
-                ok_count += 1
-                log("ok %s : %d articles en %ds" % (shop["domain"], n, elapsed))
-            except Exception as e:  # noqa
-                shop_stats.setdefault(shop["domain"], {})["err"] = "%s %s" % (today, str(e)[:120])
+    if process_dir is not None:
+        # mode traitement : lecture en flux depuis les fichiers .jsonl.gz, sans reseau ni threads
+        last_save = time.time()
+        for niche, ratio, floor, shop in tasks:
+            domain = shop["domain"]
+            gz_path = os.path.join(process_dir, "%s.jsonl.gz" % domain)
+            err_path = os.path.join(process_dir, "%s.err" % domain)
+            if os.path.exists(gz_path):
+                t0 = time.time()
+                try:
+                    with open_fetched_shop(gz_path) as (header, items):
+                        if header.get("trunc"):
+                            log("ATTENTION %s : catalogue tronque" % domain)
+                        n, s_strong, s_watch = process_shop(
+                            items, shop, niche, ratio, floor, cfg, items_state, alerts,
+                            dom_ids[domain], len(doms), cur_market, prev_market,
+                            today, watch_drop, dry,
+                        )
+                    sent_strong += s_strong
+                    sent_watch += s_watch
+                    items_read += n
+                    shop_stats[domain] = {"ok": today, "n": n}
+                    ok_count += 1
+                    log("ok %s : %d articles en %ds" % (domain, n, time.time() - t0))
+                except Exception as e:  # noqa
+                    shop_stats.setdefault(domain, {})["err"] = "%s %s" % (today, str(e)[:120])
+                    err_count += 1
+                    log("ERREUR %s : %s" % (domain, e))
+                scanned += 1
+                if time.time() - last_save >= 300:
+                    save_json(STATE_FILE, state)
+                    last_save = time.time()
+            elif os.path.exists(err_path):
+                try:
+                    with open(err_path, encoding="utf-8") as ef:
+                        err_msg = ef.read().strip()
+                except OSError as e:
+                    err_msg = str(e)
+                shop_stats.setdefault(domain, {})["err"] = "%s %s" % (today, err_msg[:120])
                 err_count += 1
-                log("ERREUR %s : %s" % (shop["domain"], e))
-            scanned += 1
-            save_json(STATE_FILE, state)  # sauvegarde apres chaque boutique
+                scanned += 1
+                log("ERREUR %s : %s" % (domain, err_msg))
+            else:
+                unread_count += 1
+                log("non lue : %s" % domain)
+    else:
+        random.shuffle(tasks)
+        max_workers = max(1, int(cfg.get("workers", 6)))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futs = {pool.submit(fetch_shop, shop, cfg): (niche, ratio, floor, shop) for niche, ratio, floor, shop in tasks}
+            for fut in concurrent.futures.as_completed(futs):
+                niche, ratio, floor, shop = futs[fut]
+                domain = shop["domain"]
+                try:
+                    items, truncated, elapsed = fut.result()
+                    if truncated:
+                        log("ATTENTION %s : catalogue tronque a %d pages" % (domain, truncated))
+                    n, s_strong, s_watch = process_shop(
+                        items, shop, niche, ratio, floor, cfg, items_state, alerts,
+                        dom_ids[domain], len(doms), cur_market, prev_market,
+                        today, watch_drop, dry,
+                    )
+                    sent_strong += s_strong
+                    sent_watch += s_watch
+                    items_read += n
+                    shop_stats[domain] = {"ok": today, "n": n}
+                    ok_count += 1
+                    log("ok %s : %d articles en %ds" % (domain, n, elapsed))
+                except Exception as e:  # noqa
+                    shop_stats.setdefault(domain, {})["err"] = "%s %s" % (today, str(e)[:120])
+                    err_count += 1
+                    log("ERREUR %s : %s" % (domain, e))
+                scanned += 1
+                save_json(STATE_FILE, state)  # sauvegarde apres chaque boutique
 
     # oublier les articles disparus depuis 45 jours
-    for k in [k for k, v in items_state.items() if v.get("day", "") < _days_ago(45)]:
+    cutoff = _days_ago(45)
+    stale = [k for k, v in items_state.items() if v.get("day", "") < cutoff]
+    for k in stale:
         items_state.pop(k, None)
         alerts.pop(k, None)
+    del stale
 
     hour = datetime.now(timezone.utc).hour
     if (first_run or (state.get("last_heartbeat") != today and hour >= cfg["heartbeat_hour_utc"])):
         ok = sum(1 for v in shop_stats.values() if v.get("ok") == today)
+        articles_today = sum(v.get("n", 0) for v in shop_stats.values() if v.get("ok") == today)
         bad = [d for d, v in shop_stats.items() if v.get("ok") != today]
-        desc = ("**%d boutiques** lues aujourd'hui sur %d, **%d articles** suivis (ceux qui valent assez cher pour "
-                "donner une alerte).\nAlertes envoyées depuis le début : %d.\n"
+        total_shops = len(doms) or len(shop_stats)
+        desc = ("Boutiques lues : %d sur %d.\n"
+                "Articles lus aujourd'hui : %d.\n"
+                "**%d articles** suivis (ceux qui valent assez cher pour donner une alerte).\n"
+                "Alertes envoyées depuis le début : %d.\n"
                 "Critères : baisse ≥ %d %%, prix ≤ %s, bénéfice estimé ≥ %s.\n"
                 "Niveau à surveiller : baisse ≥ %d %%, bénéfice ≥ %s."
-                % (ok, len(shop_stats), len(items_state), len(alerts), round(cfg["min_drop"] * 100),
-                   fmt(cfg["max_price"]), fmt(cfg["min_profit"]),
+                % (ok, total_shops, articles_today, len(items_state), len(alerts),
+                   round(cfg["min_drop"] * 100), fmt(cfg["max_price"]), fmt(cfg["min_profit"]),
                    round(cfg["watch_drop"] * 100), fmt(cfg["watch_profit"])))
         if bad:
-            desc += "\nBoutiques en erreur : " + ", ".join(bad[:10])
+            bad_txt = ", ".join(bad[:10])
+            if len(bad) > 10:
+                bad_txt += " et %d autres" % (len(bad) - 10)
+            desc += "\nBoutiques en erreur : " + bad_txt
         if first_run:
             desc += ("\nPremier passage : le scanner apprend le prix habituel de chaque article pendant %d jours "
                      "avant de pouvoir alerter (les prix barrés des sites sont ignorés, beaucoup sont de fausses promos)."
@@ -621,9 +924,11 @@ def run(dry=False, only=None):
                     "| --- | ---: |\n"
                     "| Boutiques lues | %d |\n"
                     "| Boutiques en erreur | %d |\n"
+                    "| Boutiques non lues | %d |\n"
+                    "| Articles lus | %d |\n"
                     "| Articles suivis | %d |\n"
                     "| Alertes | %d (%d fortes, %d à surveiller) |\n\n"
-                    % (ok_count, err_count, len(items_state), sent, sent_strong, sent_watch)
+                    % (ok_count, err_count, unread_count, items_read, len(items_state), sent, sent_strong, sent_watch)
                 )
         except OSError:
             pass
@@ -638,8 +943,25 @@ if __name__ == "__main__":
     parser.add_argument("--dry-run", action="store_true", help="affiche les alertes sans envoyer sur Discord")
     parser.add_argument("--test-discord", action="store_true", help="envoie un message de test sur Discord")
     parser.add_argument("--only", help="ne scanner que ces domaines (separes par des virgules)")
+    parser.add_argument("--fetch", action="store_true", help="mode lecture seule d'un shard vers un dossier")
+    parser.add_argument("--shard", help="shard au format I/N (requis avec --fetch)")
+    parser.add_argument("--out", help="dossier de sortie des fichiers lus (requis avec --fetch)")
+    parser.add_argument("--budget-min", type=float, default=40, help="budget de temps en minutes pour --fetch (defaut : 40)")
+    parser.add_argument("--process", metavar="DIR", help="mode traitement depuis un dossier de fichiers .jsonl.gz")
     args = parser.parse_args()
-    if args.test_discord:
+    if args.fetch and args.process is not None:
+        parser.error("--fetch et --process sont mutuellement exclusifs")
+    if args.fetch:
+        if not args.shard or not args.out:
+            parser.error("--fetch requiert --shard I/N et --out DIR")
+        try:
+            parse_shard(args.shard)
+        except ValueError as e:
+            parser.error(str(e))
+        run_fetch(args.shard, args.out, budget_min=args.budget_min, only=args.only)
+    elif args.test_discord:
         post_discord({"username": "Scanner bons plans", "content": "✅ Scanner de chutes de prix branché sur ce salon."}, False)
+    elif args.process is not None:
+        run(dry=args.dry_run, only=args.only, process_dir=args.process)
     else:
         run(dry=args.dry_run, only=args.only)
