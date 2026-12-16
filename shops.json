@@ -1,0 +1,1073 @@
+{
+ "niches": [
+  {
+   "id": "pedales_guitare",
+   "label": "Pédales d'effet guitare (boutique)",
+   "resale_ratio": 0.65,
+   "shops": [
+    {
+     "name": "The Pedal Zone",
+     "domain": "www.thepedalzone.com",
+     "platform": "woocommerce",
+     "endpoint": "https://www.thepedalzone.com/wp-json/wc/store/v1/products",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Pedalhaus",
+     "domain": "www.pedalhaus.de",
+     "platform": "woocommerce",
+     "endpoint": "https://www.pedalhaus.de/wp-json/wc/store/v1/products",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Volt Music Store",
+     "domain": "www.voltmusicstore.com",
+     "platform": "shopify",
+     "endpoint": "https://www.voltmusicstore.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Guitars Rebellion",
+     "domain": "www.guitarsrebellion.com",
+     "platform": "shopify",
+     "endpoint": "https://www.guitarsrebellion.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "TFOA",
+     "domain": "www.tfoa.eu",
+     "platform": "shopify",
+     "endpoint": "https://www.tfoa.eu/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Dijkmans Muziek",
+     "domain": "dijkmansmuziek.eu",
+     "platform": "shopify",
+     "endpoint": "https://dijkmansmuziek.eu/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "The Guitar Store",
+     "domain": "theguitarstore.eu",
+     "platform": "shopify",
+     "endpoint": "https://theguitarstore.eu/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Soundgas",
+     "domain": "soundgas.com",
+     "platform": "shopify",
+     "endpoint": "https://soundgas.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Walrus Audio",
+     "domain": "www.walrusaudio.com",
+     "platform": "shopify",
+     "endpoint": "https://www.walrusaudio.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "eurorack_synthe",
+   "label": "Modules Eurorack et synthés compacts",
+   "resale_ratio": 0.65,
+   "shops": [
+    {
+     "name": "Elevator Sound EU",
+     "domain": "eu.elevatorsound.com",
+     "platform": "woocommerce",
+     "endpoint": "https://eu.elevatorsound.com/wp-json/wc/store/v1/products",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Post Modular",
+     "domain": "postmodular.co.uk",
+     "platform": "woocommerce",
+     "endpoint": "https://postmodular.co.uk/wp-json/wc/store/v1/products",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Elevator Sound UK",
+     "domain": "www.elevatorsound.com",
+     "platform": "woocommerce",
+     "endpoint": "https://www.elevatorsound.com/wp-json/wc/store/v1/products",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "WRD Tunes",
+     "domain": "wrdtunes.com",
+     "platform": "shopify",
+     "endpoint": "https://wrdtunes.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Rubadub",
+     "domain": "rubadub.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://rubadub.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "ciseaux_coiffure",
+   "label": "Ciseaux de coiffure japonais (et tondeuses pro)",
+   "resale_ratio": 0.5,
+   "shops": [
+    {
+     "name": "Japan Scissors UK",
+     "domain": "www.japanscissors.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://www.japanscissors.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Scissor Tech UK",
+     "domain": "www.scissortech.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://www.scissortech.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Mizutani Scissors France",
+     "domain": "mizutani-scissors.fr",
+     "platform": "woocommerce",
+     "endpoint": "https://mizutani-scissors.fr/wp-json/wc/store/v1/products",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Ciseaux Japon (Japan Scissors France)",
+     "domain": "fr.ciseauxjapon.com",
+     "platform": "shopify",
+     "endpoint": "https://fr.ciseauxjapon.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Forbici Giappone (Japan Scissors Italy)",
+     "domain": "it.forbicigiappone.com",
+     "platform": "shopify",
+     "endpoint": "https://it.forbicigiappone.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Yoi Scissors",
+     "domain": "www.yoiscissors.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://www.yoiscissors.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "JP Scissors",
+     "domain": "jpscissors.com",
+     "platform": "shopify",
+     "endpoint": "https://jpscissors.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Jaguar Solingen",
+     "domain": "www.jaguar-solingen.com",
+     "platform": "shopify",
+     "endpoint": "https://www.jaguar-solingen.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    }
+   ]
+  },
+  {
+   "id": "couteaux_japonais",
+   "label": "Couteaux de cuisine japonais artisanaux",
+   "resale_ratio": 0.55,
+   "shops": [
+    {
+     "name": "The Sharp Cook",
+     "domain": "www.thesharpcook.com",
+     "platform": "woocommerce",
+     "endpoint": "https://www.thesharpcook.com/wp-json/wc/store/v1/products",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Cleancut",
+     "domain": "cleancut.eu",
+     "platform": "shopify",
+     "endpoint": "https://cleancut.eu/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Umami Paris",
+     "domain": "www.umamiparis.com",
+     "platform": "shopify",
+     "endpoint": "https://www.umamiparis.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Musashi Hamono Europe",
+     "domain": "europe.musashihamono.com",
+     "platform": "shopify",
+     "endpoint": "https://europe.musashihamono.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Sharp Edge Shop",
+     "domain": "sharpedgeshop.com",
+     "platform": "shopify",
+     "endpoint": "https://sharpedgeshop.com/products.json",
+     "currency": "EUR",
+     "non_eu": true
+    },
+    {
+     "name": "Konro (Japanse messen)",
+     "domain": "konro.nl",
+     "platform": "shopify",
+     "endpoint": "https://konro.nl/collections/japanse-messen/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Hitohira",
+     "domain": "hitohira-japan.com",
+     "platform": "shopify",
+     "endpoint": "https://hitohira-japan.com/products.json",
+     "currency": "JPY",
+     "non_eu": true
+    },
+    {
+     "name": "Cutting Edge Knives",
+     "domain": "cuttingedgeknives.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://cuttingedgeknives.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Bernal Cutlery",
+     "domain": "bernalcutlery.com",
+     "platform": "shopify",
+     "endpoint": "https://bernalcutlery.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Carbon Knife Co",
+     "domain": "www.carbonknifeco.com",
+     "platform": "shopify",
+     "endpoint": "https://www.carbonknifeco.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Japanese Knife Imports",
+     "domain": "www.japaneseknifeimports.com",
+     "platform": "shopify",
+     "endpoint": "https://www.japaneseknifeimports.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Kitchen Provisions ",
+     "domain": "www.kitchenprovisions.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://www.kitchenprovisions.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Knifewear - Handcrafted Japanese Kitchen Knives",
+     "domain": "www.knifewear.com",
+     "platform": "shopify",
+     "endpoint": "https://www.knifewear.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "moulinets_peche",
+   "label": "Moulinets de pêche haut de gamme (Shimano, Daiwa)",
+   "resale_ratio": 0.6,
+   "shops": [
+    {
+     "name": "Plus Fishing",
+     "domain": "store.plus-fishing.com",
+     "platform": "shopify",
+     "endpoint": "https://store.plus-fishing.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Casa Favais",
+     "domain": "casafavais.com",
+     "platform": "shopify",
+     "endpoint": "https://casafavais.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Happy Angler",
+     "domain": "happyangler.com",
+     "platform": "shopify",
+     "endpoint": "https://happyangler.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Kiichin",
+     "domain": "kiichin.com",
+     "platform": "shopify",
+     "endpoint": "https://kiichin.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "JDM Reel Hub",
+     "domain": "jdmreelhub.com",
+     "platform": "shopify",
+     "endpoint": "https://jdmreelhub.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "audio_iem_casques",
+   "label": "Écouteurs IEM et casques hi-fi",
+   "resale_ratio": 0.5,
+   "shops": [
+    {
+     "name": "Wifimedia",
+     "domain": "www.wifimedia.eu",
+     "platform": "shopify",
+     "endpoint": "https://www.wifimedia.eu/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Easylounge (casques hi-fi)",
+     "domain": "www.easylounge.com",
+     "platform": "shopify",
+     "endpoint": "https://www.easylounge.com/collections/casques-hifi/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "The Sound Kitchen",
+     "domain": "the-soundkitchen.com",
+     "platform": "shopify",
+     "endpoint": "https://the-soundkitchen.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Sennheiser EU store",
+     "domain": "eu.sennheiser-hearing.com",
+     "platform": "shopify",
+     "endpoint": "https://eu.sennheiser-hearing.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Linsoul",
+     "domain": "linsoul.com",
+     "platform": "shopify",
+     "endpoint": "https://linsoul.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "HiFiGo",
+     "domain": "hifigo.com",
+     "platform": "shopify",
+     "endpoint": "https://hifigo.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "The HiFi Cat",
+     "domain": "thehificat.com",
+     "platform": "shopify",
+     "endpoint": "https://thehificat.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Elise Audio",
+     "domain": "eliseaudio.com",
+     "platform": "shopify",
+     "endpoint": "https://eliseaudio.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "64 Audio",
+     "domain": "www.64audio.com",
+     "platform": "shopify",
+     "endpoint": "https://www.64audio.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Apos",
+     "domain": "www.apos.audio",
+     "platform": "shopify",
+     "endpoint": "https://www.apos.audio/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Audio46 Headphone Store",
+     "domain": "www.audio46.com",
+     "platform": "shopify",
+     "endpoint": "https://www.audio46.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Campfire Audio",
+     "domain": "www.campfireaudio.com",
+     "platform": "shopify",
+     "endpoint": "https://www.campfireaudio.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Headphones.com",
+     "domain": "www.headphones.com",
+     "platform": "shopify",
+     "endpoint": "https://www.headphones.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Hifiheadphones",
+     "domain": "www.hifiheadphones.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://www.hifiheadphones.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "iFi audio",
+     "domain": "www.ifi-audio.com",
+     "platform": "shopify",
+     "endpoint": "https://www.ifi-audio.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "SHENZHENAUDIO",
+     "domain": "www.shenzhenaudio.com",
+     "platform": "shopify",
+     "endpoint": "https://www.shenzhenaudio.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "velo_composants",
+   "label": "Composants vélo électroniques (capteurs de puissance, GPS, groupes)",
+   "resale_ratio": 0.55,
+   "shops": [
+    {
+     "name": "Gravel Passion",
+     "domain": "www.gravelpassion.fr",
+     "platform": "woocommerce",
+     "endpoint": "https://www.gravelpassion.fr/wp-json/wc/store/v1/products",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Triathlon Store",
+     "domain": "triathlonstore.fr",
+     "platform": "shopify",
+     "endpoint": "https://triathlonstore.fr/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Eat Sleep Cycle",
+     "domain": "shop.eatsleepcycle.com",
+     "platform": "shopify",
+     "endpoint": "https://shop.eatsleepcycle.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Lecyclo",
+     "domain": "www.lecyclo.com",
+     "platform": "shopify",
+     "endpoint": "https://www.lecyclo.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    }
+   ]
+  },
+  {
+   "id": "photo_objectifs_occasion",
+   "label": "Objectifs et appareils photo d'occasion",
+   "resale_ratio": 0.6,
+   "shops": [
+    {
+     "name": "Kamerastore (EU)",
+     "domain": "kamerastore.com",
+     "platform": "shopify",
+     "endpoint": "https://kamerastore.com/en-eu/products.json",
+     "currency": "EUR",
+     "non_eu": false,
+     "max_pages": 60
+    },
+    {
+     "name": "Official 7Artisans Store",
+     "domain": "www.7artisans.store",
+     "platform": "shopify",
+     "endpoint": "https://www.7artisans.store/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Analogue Wonderland",
+     "domain": "www.analoguewonderland.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://www.analoguewonderland.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Aputure",
+     "domain": "www.aputure.com",
+     "platform": "shopify",
+     "endpoint": "https://www.aputure.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Freewell Gear",
+     "domain": "www.freewellgear.com",
+     "platform": "shopify",
+     "endpoint": "https://www.freewellgear.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "NEEWER",
+     "domain": "www.neewer.com",
+     "platform": "shopify",
+     "endpoint": "https://www.neewer.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "PGYTECH",
+     "domain": "www.pgytech.com",
+     "platform": "shopify",
+     "endpoint": "https://www.pgytech.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "The Tiffen Company",
+     "domain": "www.tiffen.com",
+     "platform": "shopify",
+     "endpoint": "https://www.tiffen.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "TTArtisan",
+     "domain": "www.ttartisan.store",
+     "platform": "shopify",
+     "endpoint": "https://www.ttartisan.store/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "ULANZI",
+     "domain": "www.ulanzi.com",
+     "platform": "shopify",
+     "endpoint": "https://www.ulanzi.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Urth USA",
+     "domain": "www.urth.co",
+     "platform": "shopify",
+     "endpoint": "https://www.urth.co/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "drones_fpv",
+   "label": "Drones et FPV",
+   "resale_ratio": 0.55,
+   "shops": [
+    {
+     "name": "RaceDayQuads",
+     "domain": "www.racedayquads.com",
+     "platform": "shopify",
+     "endpoint": "https://www.racedayquads.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "RadioMaster RC",
+     "domain": "www.radiomasterrc.com",
+     "platform": "shopify",
+     "endpoint": "https://www.radiomasterrc.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Unmanned Tech",
+     "domain": "www.unmannedtechshop.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://www.unmannedtechshop.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "sneakers",
+   "label": "Sneakers (boutiques)",
+   "resale_ratio": 0.7,
+   "shops": [
+    {
+     "name": "AFEW STORE",
+     "domain": "de.afew-store.com",
+     "platform": "shopify",
+     "endpoint": "https://de.afew-store.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "END.",
+     "domain": "www.endclothing.com",
+     "platform": "shopify",
+     "endpoint": "https://www.endclothing.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Extra Butter",
+     "domain": "www.extrabutterny.com",
+     "platform": "shopify",
+     "endpoint": "https://www.extrabutterny.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Kith",
+     "domain": "www.kith.com",
+     "platform": "shopify",
+     "endpoint": "https://www.kith.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "OVERKILL",
+     "domain": "www.overkillshop.com",
+     "platform": "shopify",
+     "endpoint": "https://www.overkillshop.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "PACKER SHOES",
+     "domain": "www.packershoes.com",
+     "platform": "shopify",
+     "endpoint": "https://www.packershoes.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Patta",
+     "domain": "www.patta.nl",
+     "platform": "shopify",
+     "endpoint": "https://www.patta.nl/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "SNS - SNEAKERSNSTUFF",
+     "domain": "www.sneakersnstuff.com",
+     "platform": "shopify",
+     "endpoint": "https://www.sneakersnstuff.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Undefeated",
+     "domain": "www.undefeated.com",
+     "platform": "shopify",
+     "endpoint": "https://www.undefeated.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "streetwear",
+   "label": "Streetwear",
+   "resale_ratio": 0.55,
+   "shops": [
+    {
+     "name": "Aimé Leon Dore",
+     "domain": "www.aimeleondore.com",
+     "platform": "shopify",
+     "endpoint": "https://www.aimeleondore.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Drakes",
+     "domain": "www.drakes.com",
+     "platform": "shopify",
+     "endpoint": "https://www.drakes.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Goodhood",
+     "domain": "www.goodhoodstore.com",
+     "platform": "shopify",
+     "endpoint": "https://www.goodhoodstore.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Noah NYC",
+     "domain": "www.noahny.com",
+     "platform": "shopify",
+     "endpoint": "https://www.noahny.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Oi Polloi",
+     "domain": "www.oipolloi.com",
+     "platform": "shopify",
+     "endpoint": "https://www.oipolloi.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": " Stüssy",
+     "domain": "www.stussy.com",
+     "platform": "shopify",
+     "endpoint": "https://www.stussy.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "outdoor",
+   "label": "Outdoor et camping",
+   "resale_ratio": 0.55,
+   "shops": [
+    {
+     "name": "Houdini Sportswear",
+     "domain": "houdinisportswear.com",
+     "platform": "shopify",
+     "endpoint": "https://houdinisportswear.com/products.json",
+     "currency": "SEK",
+     "non_eu": false
+    },
+    {
+     "name": "Helinox ",
+     "domain": "www.helinox.com",
+     "platform": "shopify",
+     "endpoint": "https://www.helinox.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Nordisk Company - International",
+     "domain": "www.nordisk.eu",
+     "platform": "shopify",
+     "endpoint": "https://www.nordisk.eu/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "RIPNDIP",
+     "domain": "www.ripndip.com",
+     "platform": "shopify",
+     "endpoint": "https://www.ripndip.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Snow Peak",
+     "domain": "www.snowpeak.com",
+     "platform": "shopify",
+     "endpoint": "https://www.snowpeak.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "cafe_materiel",
+   "label": "Café : moulins et matériel",
+   "resale_ratio": 0.55,
+   "shops": [
+    {
+     "name": "Comandante",
+     "domain": "www.comandantegrinder.com",
+     "platform": "shopify",
+     "endpoint": "https://www.comandantegrinder.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Espresso Outlet LLC",
+     "domain": "www.espressooutlet.net",
+     "platform": "shopify",
+     "endpoint": "https://www.espressooutlet.net/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Fellow",
+     "domain": "www.fellowproducts.com",
+     "platform": "shopify",
+     "endpoint": "https://www.fellowproducts.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Ozone Coffee UK",
+     "domain": "www.hasbean.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://www.hasbean.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Timemore",
+     "domain": "www.timemore.com",
+     "platform": "shopify",
+     "endpoint": "https://www.timemore.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "montres",
+   "label": "Montres",
+   "resale_ratio": 0.7,
+   "shops": [
+    {
+     "name": "HALIOS Watches",
+     "domain": "www.halioswatches.com",
+     "platform": "shopify",
+     "endpoint": "https://www.halioswatches.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Long Island Watch",
+     "domain": "www.longislandwatch.com",
+     "platform": "shopify",
+     "endpoint": "https://www.longislandwatch.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "SeriousWatches.com",
+     "domain": "www.seriouswatches.com",
+     "platform": "shopify",
+     "endpoint": "https://www.seriouswatches.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "WatchGecko",
+     "domain": "www.watchgecko.com",
+     "platform": "shopify",
+     "endpoint": "https://www.watchgecko.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "claviers",
+   "label": "Claviers mécaniques",
+   "resale_ratio": 0.6,
+   "shops": [
+    {
+     "name": "Keychron",
+     "domain": "www.keychron.com",
+     "platform": "shopify",
+     "endpoint": "https://www.keychron.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Mechanical Keyboards",
+     "domain": "www.mechanicalkeyboards.com",
+     "platform": "shopify",
+     "endpoint": "https://www.mechanicalkeyboards.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "NovelKeys LLC",
+     "domain": "www.novelkeys.com",
+     "platform": "shopify",
+     "endpoint": "https://www.novelkeys.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "proto[Typist] Keyboards",
+     "domain": "www.prototypist.net",
+     "platform": "shopify",
+     "endpoint": "https://www.prototypist.net/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "cartes_collection",
+   "label": "Cartes à collectionner",
+   "resale_ratio": 0.7,
+   "shops": [
+    {
+     "name": "The Card Vault",
+     "domain": "www.thecardvault.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://www.thecardvault.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Zatu Games",
+     "domain": "www.zatu.com",
+     "platform": "shopify",
+     "endpoint": "https://www.zatu.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "stylos",
+   "label": "Stylos et papeterie",
+   "resale_ratio": 0.6,
+   "shops": [
+    {
+     "name": "Cult Pens",
+     "domain": "www.cultpens.com",
+     "platform": "shopify",
+     "endpoint": "https://www.cultpens.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "The Goulet Pen Company",
+     "domain": "www.gouletpens.com",
+     "platform": "shopify",
+     "endpoint": "https://www.gouletpens.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "outils",
+   "label": "Outillage",
+   "resale_ratio": 0.55,
+   "shops": [
+    {
+     "name": "Axminster Tools",
+     "domain": "www.axminstertools.com",
+     "platform": "shopify",
+     "endpoint": "https://www.axminstertools.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Tool Nut",
+     "domain": "www.toolnut.com",
+     "platform": "shopify",
+     "endpoint": "https://www.toolnut.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "retrogaming",
+   "label": "Rétrogaming",
+   "resale_ratio": 0.65,
+   "shops": [
+    {
+     "name": "Funstock.co.uk",
+     "domain": "www.funstock.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://www.funstock.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "RetroGameBoyz LLC",
+     "domain": "www.retrogameboyz.com",
+     "platform": "shopify",
+     "endpoint": "https://www.retrogameboyz.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    }
+   ]
+  },
+  {
+   "id": "lego",
+   "label": "Briques et minifigurines",
+   "resale_ratio": 0.75,
+   "shops": [
+    {
+     "name": "Minifigs.me",
+     "domain": "www.minifigs.me",
+     "platform": "shopify",
+     "endpoint": "https://www.minifigs.me/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    }
+   ]
+  }
+ ]
+}

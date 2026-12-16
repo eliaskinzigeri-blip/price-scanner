@@ -1,0 +1,5 @@
+state.json
+webhook.txt
+scanner.log*
+*.tmp
+__pycache__/

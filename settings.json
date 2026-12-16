@@ -1,0 +1,27 @@
+{
+ "min_drop": 0.7,
+ "max_price": 100,
+ "min_profit": 50,
+ "resale_fee": 0.13,
+ "ship_in": 8,
+ "ship_out": 8,
+ "min_history_days": 7,
+ "require_promo": false,
+ "fx": {
+  "EUR": 1.0,
+  "GBP": 1.17,
+  "USD": 0.93,
+  "JPY": 0.0061,
+  "CHF": 1.06,
+  "SEK": 0.087,
+  "DKK": 0.134,
+  "PLN": 0.23,
+  "CAD": 0.68
+ },
+ "watch_drop": 0.5,
+ "watch_profit": 30,
+ "max_pages": 80,
+ "shopify_pause": 2.5,
+ "request_pause": 2,
+ "workers": 6
+}
