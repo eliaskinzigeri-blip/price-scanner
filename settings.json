@@ -16,11 +16,16 @@
   "SEK": 0.087,
   "DKK": 0.134,
   "PLN": 0.23,
-  "CAD": 0.68
+  "CAD": 0.68,
+  "AUD": 0.61,
+  "NZD": 0.56,
+  "NOK": 0.085,
+  "HKD": 0.12,
+  "SGD": 0.69
  },
  "watch_drop": 0.5,
  "watch_profit": 30,
- "max_pages": 80,
+ "max_pages": 60,
  "shopify_pause": 2.5,
  "request_pause": 2,
  "workers": 6
