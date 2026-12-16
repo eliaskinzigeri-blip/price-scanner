@@ -100,6 +100,30 @@
      "endpoint": "https://tgt11.com/products.json",
      "currency": "SEK",
      "non_eu": false
+    },
+    {
+     "name": "Guitarworks",
+     "domain": "guitarworks.ca",
+     "platform": "shopify",
+     "endpoint": "https://guitarworks.ca/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Stompbox",
+     "domain": "stompbox.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://stompbox.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Coast Sonic",
+     "domain": "coastsonic.com",
+     "platform": "shopify",
+     "endpoint": "https://coastsonic.com/products.json",
+     "currency": "USD",
+     "non_eu": true
     }
    ]
   },
@@ -169,6 +193,30 @@
      "domain": "vintageking.com",
      "platform": "shopify",
      "endpoint": "https://vintageking.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Found Sound",
+     "domain": "foundsound.com.au",
+     "platform": "shopify",
+     "endpoint": "https://foundsound.com.au/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "Alto Music",
+     "domain": "altomusic.com",
+     "platform": "shopify",
+     "endpoint": "https://altomusic.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Rosen Sound LLC",
+     "domain": "rosensound.com",
+     "platform": "shopify",
+     "endpoint": "https://rosensound.com/products.json",
      "currency": "USD",
      "non_eu": true
     }
@@ -377,6 +425,30 @@
      "endpoint": "https://arkansasknifeshop.com/products.json",
      "currency": "USD",
      "non_eu": true
+    },
+    {
+     "name": "Ai & Om Knives",
+     "domain": "aiandomknives.com",
+     "platform": "shopify",
+     "endpoint": "https://aiandomknives.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Knives and Stones",
+     "domain": "knivesandstones.com.au",
+     "platform": "shopify",
+     "endpoint": "https://knivesandstones.com.au/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "MUSASHI",
+     "domain": "musashihamono.com",
+     "platform": "shopify",
+     "endpoint": "https://musashihamono.com/products.json",
+     "currency": "JPY",
+     "non_eu": true
     }
    ]
   },
@@ -448,6 +520,30 @@
      "endpoint": "https://ontopangling.co.uk/products.json",
      "currency": "GBP",
      "non_eu": true
+    },
+    {
+     "name": "Purity Fly Co,",
+     "domain": "purityflyco.ca",
+     "platform": "shopify",
+     "endpoint": "https://purityflyco.ca/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Punto Pesca da Ale",
+     "domain": "puntopescadaale.it",
+     "platform": "shopify",
+     "endpoint": "https://puntopescadaale.it/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "HechtundBarsch.de",
+     "domain": "hechtundbarsch.de",
+     "platform": "shopify",
+     "endpoint": "https://hechtundbarsch.de/products.json",
+     "currency": "EUR",
+     "non_eu": false
     }
    ]
   },
@@ -607,6 +703,30 @@
      "endpoint": "https://premiumhifi.lv/products.json",
      "currency": "EUR",
      "non_eu": false
+    },
+    {
+     "name": "amp3",
+     "domain": "advancedmp3players.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://advancedmp3players.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Verdant Audio",
+     "domain": "verdantaudio.com",
+     "platform": "shopify",
+     "endpoint": "https://verdantaudio.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": " Lydspecialisten",
+     "domain": "lydspecialisten.dk",
+     "platform": "shopify",
+     "endpoint": "https://lydspecialisten.dk/products.json",
+     "currency": "DKK",
+     "non_eu": false
     }
    ]
   },
@@ -670,6 +790,30 @@
      "endpoint": "https://probikeshop.fr/products.json",
      "currency": "EUR",
      "non_eu": false
+    },
+    {
+     "name": "Velo Mine",
+     "domain": "velomine.com",
+     "platform": "shopify",
+     "endpoint": "https://velomine.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Bike Gallery",
+     "domain": "bikegallery.com.au",
+     "platform": "shopify",
+     "endpoint": "https://bikegallery.com.au/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "Bici",
+     "domain": "bicicletta.cc",
+     "platform": "shopify",
+     "endpoint": "https://bicicletta.cc/products.json",
+     "currency": "CAD",
+     "non_eu": true
     }
    ]
   },
@@ -790,6 +934,30 @@
      "endpoint": "https://thepixelhub.ca/products.json",
      "currency": "USD",
      "non_eu": true
+    },
+    {
+     "name": "FILMCAMERA TOKYO",
+     "domain": "filmcameratokyo.com",
+     "platform": "shopify",
+     "endpoint": "https://filmcameratokyo.com/products.json",
+     "currency": "JPY",
+     "non_eu": true
+    },
+    {
+     "name": "Nuzira",
+     "domain": "nuzira.com",
+     "platform": "shopify",
+     "endpoint": "https://nuzira.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Rewind Cameras ",
+     "domain": "rewindcameras.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://rewindcameras.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
     }
    ]
   },
@@ -843,6 +1011,30 @@
      "domain": "ozrc.com.au",
      "platform": "shopify",
      "endpoint": "https://ozrc.com.au/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "Pyrodrone",
+     "domain": "pyrodrone.com",
+     "platform": "shopify",
+     "endpoint": "https://pyrodrone.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "NewBeeDrone",
+     "domain": "newbeedrone.com",
+     "platform": "shopify",
+     "endpoint": "https://newbeedrone.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Buzz Fpv",
+     "domain": "buzzfpv.com.au",
+     "platform": "shopify",
+     "endpoint": "https://buzzfpv.com.au/products.json",
      "currency": "AUD",
      "non_eu": true
     }
@@ -948,6 +1140,30 @@
      "endpoint": "https://burnrubbersneakers.com/products.json",
      "currency": "USD",
      "non_eu": true
+    },
+    {
+     "name": "Corporate",
+     "domain": "corporategotem.com",
+     "platform": "shopify",
+     "endpoint": "https://corporategotem.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "West NYC",
+     "domain": "westnyc.com",
+     "platform": "shopify",
+     "endpoint": "https://westnyc.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "lapstoneandhammer.com",
+     "domain": "lapstoneandhammer.com",
+     "platform": "shopify",
+     "endpoint": "https://lapstoneandhammer.com/products.json",
+     "currency": "USD",
+     "non_eu": true
     }
    ]
   },
@@ -1027,6 +1243,30 @@
      "endpoint": "https://usgstore.com.au/products.json",
      "currency": "AUD",
      "non_eu": true
+    },
+    {
+     "name": "THE NEXT DOOR",
+     "domain": "thenextdoor.fr",
+     "platform": "shopify",
+     "endpoint": "https://thenextdoor.fr/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Supply Store",
+     "domain": "supplystore.com.au",
+     "platform": "shopify",
+     "endpoint": "https://supplystore.com.au/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "Welcome Skate Store",
+     "domain": "welcomeleeds.com",
+     "platform": "shopify",
+     "endpoint": "https://welcomeleeds.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
     }
    ]
   },
@@ -1097,6 +1337,30 @@
      "platform": "shopify",
      "endpoint": "https://appalachianoutfitters.com/products.json",
      "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Alpenglow Sports",
+     "domain": "alpenglowsports.com",
+     "platform": "shopify",
+     "endpoint": "https://alpenglowsports.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Chrispacks",
+     "domain": "chrispacks.com",
+     "platform": "shopify",
+     "endpoint": "https://chrispacks.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Summits Outdoor",
+     "domain": "summits.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://summits.co.uk/products.json",
+     "currency": "GBP",
      "non_eu": true
     }
    ]
@@ -1169,6 +1433,30 @@
      "endpoint": "https://simons-kaffee.ch/products.json",
      "currency": "CHF",
      "non_eu": true
+    },
+    {
+     "name": "Machina",
+     "domain": "machina-coffee.com",
+     "platform": "shopify",
+     "endpoint": "https://machina-coffee.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Seattle Coffee Gear",
+     "domain": "seattlecoffeegear.com",
+     "platform": "shopify",
+     "endpoint": "https://seattlecoffeegear.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Clive Coffee",
+     "domain": "clivecoffee.com",
+     "platform": "shopify",
+     "endpoint": "https://clivecoffee.com/products.json",
+     "currency": "USD",
+     "non_eu": true
     }
    ]
   },
@@ -1232,6 +1520,30 @@
      "endpoint": "https://smartturnoutlondon.com/products.json",
      "currency": "GBP",
      "non_eu": true
+    },
+    {
+     "name": "Holben's Fine Watch Bands",
+     "domain": "holbensfinewatchbands.com",
+     "platform": "shopify",
+     "endpoint": "https://holbensfinewatchbands.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Windup Watch Shop",
+     "domain": "windupwatchshop.com",
+     "platform": "shopify",
+     "endpoint": "https://windupwatchshop.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Atelier romane",
+     "domain": "atelier-romane.com",
+     "platform": "shopify",
+     "endpoint": "https://atelier-romane.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
     }
    ]
   },
@@ -1318,6 +1630,30 @@
      "endpoint": "https://flipsidegaming.com/products.json",
      "currency": "USD",
      "non_eu": true
+    },
+    {
+     "name": "TCGroupAU",
+     "domain": "tcgroupau.com.au",
+     "platform": "shopify",
+     "endpoint": "https://tcgroupau.com.au/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "kurocardshop",
+     "domain": "kurocardshop.com",
+     "platform": "shopify",
+     "endpoint": "https://kurocardshop.com/products.json",
+     "currency": "JPY",
+     "non_eu": true
+    },
+    {
+     "name": "Common Lands",
+     "domain": "common-lands.com",
+     "platform": "shopify",
+     "endpoint": "https://common-lands.com/products.json",
+     "currency": "USD",
+     "non_eu": true
     }
    ]
   },
@@ -1365,6 +1701,30 @@
      "endpoint": "https://endlesspens.com/products.json",
      "currency": "USD",
      "non_eu": true
+    },
+    {
+     "name": "M.Lovewell",
+     "domain": "mlovewell.com",
+     "platform": "shopify",
+     "endpoint": "https://mlovewell.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Fahrney's Pens",
+     "domain": "fahrneyspens.com",
+     "platform": "shopify",
+     "endpoint": "https://fahrneyspens.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Papier & Stift",
+     "domain": "papierundstift.de",
+     "platform": "shopify",
+     "endpoint": "https://papierundstift.de/products.json",
+     "currency": "EUR",
+     "non_eu": false
     }
    ]
   },
@@ -1435,6 +1795,30 @@
      "endpoint": "https://spelmaffian.se/products.json",
      "currency": "SEK",
      "non_eu": false
+    },
+    {
+     "name": "RUE DU RETRO",
+     "domain": "rueduretro.fr",
+     "platform": "shopify",
+     "endpoint": "https://rueduretro.fr/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "CastleMania Games",
+     "domain": "castlemaniagames.com",
+     "platform": "shopify",
+     "endpoint": "https://castlemaniagames.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Retro MTL",
+     "domain": "retromtl.com",
+     "platform": "shopify",
+     "endpoint": "https://retromtl.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
     }
    ]
   },
@@ -1474,6 +1858,30 @@
      "endpoint": "https://gundamextra.com/products.json",
      "currency": "CAD",
      "non_eu": true
+    },
+    {
+     "name": "gundam-store.dk",
+     "domain": "gundam-store.com",
+     "platform": "shopify",
+     "endpoint": "https://gundam-store.com/products.json",
+     "currency": "DKK",
+     "non_eu": false
+    },
+    {
+     "name": "Hearns Hobbies",
+     "domain": "hearnshobbies.com",
+     "platform": "shopify",
+     "endpoint": "https://hearnshobbies.com/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "REPUBLICBRICKS",
+     "domain": "republicbricks.com",
+     "platform": "shopify",
+     "endpoint": "https://republicbricks.com/products.json",
+     "currency": "USD",
+     "non_eu": true
     }
    ]
   },
@@ -1504,6 +1912,30 @@
      "platform": "shopify",
      "endpoint": "https://mociun.com/products.json",
      "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Ylang 23",
+     "domain": "ylang23.com",
+     "platform": "shopify",
+     "endpoint": "https://ylang23.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Wild Lily",
+     "domain": "shopthewildlily.ca",
+     "platform": "shopify",
+     "endpoint": "https://shopthewildlily.ca/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Couverture & The Garbstore",
+     "domain": "couvertureandthegarbstore.com",
+     "platform": "shopify",
+     "endpoint": "https://couvertureandthegarbstore.com/products.json",
+     "currency": "GBP",
      "non_eu": true
     }
    ]
@@ -1536,6 +1968,30 @@
      "endpoint": "https://lovethatbagetc.com/products.json",
      "currency": "CAD",
      "non_eu": true
+    },
+    {
+     "name": "Labellov",
+     "domain": "labellov.com",
+     "platform": "shopify",
+     "endpoint": "https://labellov.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "TBC Consignment",
+     "domain": "tbcconsignment.com",
+     "platform": "shopify",
+     "endpoint": "https://tbcconsignment.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "ACCESSIBLE LUXURY",
+     "domain": "accessibleluxury.fr",
+     "platform": "shopify",
+     "endpoint": "https://accessibleluxury.fr/products.json",
+     "currency": "EUR",
+     "non_eu": false
     }
    ]
   },
@@ -1566,6 +2022,30 @@
      "platform": "shopify",
      "endpoint": "https://vintage-threads.com/products.json",
      "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "remass",
+     "domain": "remass.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://remass.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "SourcedBySab",
+     "domain": "sourcedbysab.com",
+     "platform": "shopify",
+     "endpoint": "https://sourcedbysab.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Archived",
+     "domain": "archived.co",
+     "platform": "shopify",
+     "endpoint": "https://archived.co/products.json",
+     "currency": "USD",
      "non_eu": true
     }
    ]
@@ -1598,6 +2078,30 @@
      "endpoint": "https://hparfums.com/products.json",
      "currency": "CAD",
      "non_eu": true
+    },
+    {
+     "name": "Lila Beauty",
+     "domain": "lilabeauty.com.au",
+     "platform": "shopify",
+     "endpoint": "https://lilabeauty.com.au/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "Bloom Perfumery London",
+     "domain": "bloomperfume.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://bloomperfume.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Woodberg",
+     "domain": "woodberg.de",
+     "platform": "shopify",
+     "endpoint": "https://woodberg.de/products.json",
+     "currency": "EUR",
+     "non_eu": false
     }
    ]
   },
@@ -1628,6 +2132,30 @@
      "platform": "shopify",
      "endpoint": "https://snugglebugz.ca/products.json",
      "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Sewing Seeds Play",
+     "domain": "sewingseedsplay.com",
+     "platform": "shopify",
+     "endpoint": "https://sewingseedsplay.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Maude Kids Decor",
+     "domain": "maudekids.com",
+     "platform": "shopify",
+     "endpoint": "https://maudekids.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Oskar's Wooden Ark",
+     "domain": "oskarswoodenark.com.au",
+     "platform": "shopify",
+     "endpoint": "https://oskarswoodenark.com.au/products.json",
+     "currency": "AUD",
      "non_eu": true
     }
    ]
@@ -1660,6 +2188,30 @@
      "endpoint": "https://edctitan.com/products.json",
      "currency": "USD",
      "non_eu": true
+    },
+    {
+     "name": "Cutting Edge Cutlery Co.",
+     "domain": "cuttingedgecutleryco.com",
+     "platform": "shopify",
+     "endpoint": "https://cuttingedgecutleryco.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Trailblazer Supplies LTD",
+     "domain": "mjoutdoorsgear.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://mjoutdoorsgear.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "KnivesKnife",
+     "domain": "knivesknife.com",
+     "platform": "shopify",
+     "endpoint": "https://knivesknife.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
     }
    ]
   },
@@ -1691,6 +2243,30 @@
      "endpoint": "https://thehomeprovedore.com.au/products.json",
      "currency": "AUD",
      "non_eu": true
+    },
+    {
+     "name": "Toque Blanche",
+     "domain": "mytoque.com",
+     "platform": "shopify",
+     "endpoint": "https://mytoque.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "The Happy Cook",
+     "domain": "thehappycook.com",
+     "platform": "shopify",
+     "endpoint": "https://thehappycook.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Japanese Kitchen Supply",
+     "domain": "japanesekitchensupply.com",
+     "platform": "shopify",
+     "endpoint": "https://japanesekitchensupply.com/products.json",
+     "currency": "USD",
+     "non_eu": true
     }
    ]
   },
@@ -1720,6 +2296,30 @@
      "domain": "skandium.com",
      "platform": "shopify",
      "endpoint": "https://skandium.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "2Modern Furniture & Lighting",
+     "domain": "2modern.com",
+     "platform": "shopify",
+     "endpoint": "https://2modern.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Aram",
+     "domain": "aram.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://aram.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Holloways of Ludlow",
+     "domain": "hollowaysofludlow.com",
+     "platform": "shopify",
+     "endpoint": "https://hollowaysofludlow.com/products.json",
      "currency": "GBP",
      "non_eu": true
     }
@@ -1753,6 +2353,30 @@
      "endpoint": "https://gunplastyle.com/products.json",
      "currency": "USD",
      "non_eu": true
+    },
+    {
+     "name": "Anime Otaku Hobby",
+     "domain": "animeotakuhobby.com",
+     "platform": "shopify",
+     "endpoint": "https://animeotakuhobby.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Kappa Hobby",
+     "domain": "kappahobby.com",
+     "platform": "shopify",
+     "endpoint": "https://kappahobby.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Hobby Bee Canada",
+     "domain": "hobby-bee.com",
+     "platform": "shopify",
+     "endpoint": "https://hobby-bee.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
     }
    ]
   },
@@ -1783,6 +2407,30 @@
      "platform": "shopify",
      "endpoint": "https://thesnowboardshop.co.uk/products.json",
      "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Slugger Skate Store",
+     "domain": "sluggerskatestore.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://sluggerskatestore.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Hammer Skateboard",
+     "domain": "hammertoronto.com",
+     "platform": "shopify",
+     "endpoint": "https://hammertoronto.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Ski Barn Durango",
+     "domain": "skibarndurango.com",
+     "platform": "shopify",
+     "endpoint": "https://skibarndurango.com/products.json",
+     "currency": "USD",
      "non_eu": true
     }
    ]
@@ -1815,6 +2463,30 @@
      "endpoint": "https://foregolf.co.uk/products.json",
      "currency": "GBP",
      "non_eu": true
+    },
+    {
+     "name": "BlackToe Running Inc.",
+     "domain": "blacktoerunning.com",
+     "platform": "shopify",
+     "endpoint": "https://blacktoerunning.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Express Padel",
+     "domain": "expresspadel.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://expresspadel.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Padel Webshop",
+     "domain": "padelwebshop.com",
+     "platform": "shopify",
+     "endpoint": "https://padelwebshop.com/products.json",
+     "currency": "EUR",
+     "non_eu": false
     }
    ]
   },
@@ -1845,6 +2517,30 @@
      "platform": "shopify",
      "endpoint": "https://ausmodshop.com/products.json",
      "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "Shockport Keyboards",
+     "domain": "shockport.ca",
+     "platform": "shopify",
+     "endpoint": "https://shockport.ca/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Performance-PCs.com",
+     "domain": "performance-pcs.com",
+     "platform": "shopify",
+     "endpoint": "https://performance-pcs.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Alt Customs",
+     "domain": "altcustoms.com",
+     "platform": "shopify",
+     "endpoint": "https://altcustoms.com/products.json",
+     "currency": "USD",
      "non_eu": true
     }
    ]
@@ -1877,6 +2573,30 @@
      "endpoint": "https://intomusicstore.com/products.json",
      "currency": "GBP",
      "non_eu": true
+    },
+    {
+     "name": "George Heinl & Co. Limited",
+     "domain": "georgeheinl.com",
+     "platform": "shopify",
+     "endpoint": "https://georgeheinl.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Fiddlershop",
+     "domain": "fiddlershop.com",
+     "platform": "shopify",
+     "endpoint": "https://fiddlershop.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Drum Center Of Portsmouth",
+     "domain": "drumcenternh.com",
+     "platform": "shopify",
+     "endpoint": "https://drumcenternh.com/products.json",
+     "currency": "USD",
+     "non_eu": true
     }
    ]
   },
@@ -1907,6 +2627,30 @@
      "platform": "shopify",
      "endpoint": "https://tabletopmerchant.com/products.json",
      "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "The Troll Trader",
+     "domain": "thetrolltrader.com",
+     "platform": "shopify",
+     "endpoint": "https://thetrolltrader.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Gamers Guild AZ",
+     "domain": "gamersguildaz.com",
+     "platform": "shopify",
+     "endpoint": "https://gamersguildaz.com/products.json",
+     "currency": "USD",
+     "non_eu": true
+    },
+    {
+     "name": "Boardgame Master",
+     "domain": "boardgamemaster.com.au",
+     "platform": "shopify",
+     "endpoint": "https://boardgamemaster.com.au/products.json",
+     "currency": "AUD",
      "non_eu": true
     }
    ]
@@ -1939,6 +2683,30 @@
      "endpoint": "https://stalloneshop.de/products.json",
      "currency": "EUR",
      "non_eu": false
+    },
+    {
+     "name": "Boost Factory",
+     "domain": "boostfactory.ca",
+     "platform": "shopify",
+     "endpoint": "https://boostfactory.ca/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "G&G Shop",
+     "domain": "gegshop.nl",
+     "platform": "shopify",
+     "endpoint": "https://gegshop.nl/products.json",
+     "currency": "EUR",
+     "non_eu": false
+    },
+    {
+     "name": "Customhoj",
+     "domain": "customhoj.nl",
+     "platform": "shopify",
+     "endpoint": "https://customhoj.nl/products.json",
+     "currency": "SEK",
+     "non_eu": false
     }
    ]
   },
@@ -1970,6 +2738,30 @@
      "endpoint": "https://kiwitools.se/products.json",
      "currency": "SEK",
      "non_eu": false
+    },
+    {
+     "name": "Japanese Tools Australia ",
+     "domain": "japanesetools.com.au",
+     "platform": "shopify",
+     "endpoint": "https://japanesetools.com.au/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "Carbatec",
+     "domain": "carbatec.com.au",
+     "platform": "shopify",
+     "endpoint": "https://carbatec.com.au/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "Summit Tools",
+     "domain": "summittools.com",
+     "platform": "shopify",
+     "endpoint": "https://summittools.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
     }
    ]
   },
@@ -2001,6 +2793,30 @@
      "endpoint": "https://gromstar.co.uk/products.json",
      "currency": "GBP",
      "non_eu": true
+    },
+    {
+     "name": "20TwentyStore",
+     "domain": "20twentystore.com",
+     "platform": "shopify",
+     "endpoint": "https://20twentystore.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "TBS Bike Parts",
+     "domain": "tbsbikeparts.com",
+     "platform": "shopify",
+     "endpoint": "https://tbsbikeparts.com/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "Sprockets Cycles",
+     "domain": "sprocketscycles.com",
+     "platform": "shopify",
+     "endpoint": "https://sprocketscycles.com/products.json",
+     "currency": "GBP",
+     "non_eu": true
     }
    ]
   },
@@ -2030,6 +2846,30 @@
      "domain": "atlasrecords.co.uk",
      "platform": "shopify",
      "endpoint": "https://atlasrecords.co.uk/products.json",
+     "currency": "GBP",
+     "non_eu": true
+    },
+    {
+     "name": "Heartland Records",
+     "domain": "heartlandrecords.com.au",
+     "platform": "shopify",
+     "endpoint": "https://heartlandrecords.com.au/products.json",
+     "currency": "AUD",
+     "non_eu": true
+    },
+    {
+     "name": "Art Noise",
+     "domain": "shop.artnoise.ca",
+     "platform": "shopify",
+     "endpoint": "https://shop.artnoise.ca/products.json",
+     "currency": "CAD",
+     "non_eu": true
+    },
+    {
+     "name": "A Slice Of Vinyl ",
+     "domain": "asliceofvinyl.co.uk",
+     "platform": "shopify",
+     "endpoint": "https://asliceofvinyl.co.uk/products.json",
      "currency": "GBP",
      "non_eu": true
     }
