@@ -159,11 +159,13 @@ def http_get_json(url, timeout=25, retries_429=1, retry_429_default=20, retry_42
             raise
 
 
-def _get_json(url, cfg):
+def _get_json(url, cfg, page=1):
     """Appelle http_get_json avec les regles de reessai adaptees au mode courant."""
     if cfg.get("_fetch_mode"):
         sig = inspect.signature(http_get_json)
         if "retries_429" in sig.parameters:
+            if page == 1:
+                return http_get_json(url, retries_429=1, retry_429_default=20, retry_429_cap=20)
             return http_get_json(url, retries_429=3, retry_429_default=60, retry_429_cap=90)
     return http_get_json(url)
 
@@ -193,7 +195,7 @@ def items_shopify(shop, cfg, info=None):
     pause = cfg.get("fetch_pause", DEFAULTS["fetch_pause"]) if cfg.get("_fetch_mode") else cfg["shopify_pause"]
     for page in range(1, max_p + 1):
         try:
-            data = _get_json("%s?limit=250&page=%d" % (base, page), cfg)
+            data = _get_json("%s?limit=250&page=%d" % (base, page), cfg, page=page)
             if info is not None:
                 info["pages"] = page
             products = data.get("products") or []
@@ -236,7 +238,7 @@ def items_woo(shop, cfg, info=None):
     pause = cfg.get("fetch_pause", DEFAULTS["fetch_pause"]) if cfg.get("_fetch_mode") else cfg["request_pause"]
     for page in range(1, max_p + 1):
         try:
-            products = _get_json("%s?per_page=100&page=%d" % (base, page), cfg)
+            products = _get_json("%s?per_page=100&page=%d" % (base, page), cfg, page=page)
             if info is not None:
                 info["pages"] = page
             if not products:
@@ -293,6 +295,17 @@ def _is_http_429(exc):
     """Indique si une exception (eventuellement encapsulee dans PageError) est un HTTP 429."""
     if isinstance(exc, PageError):
         exc = exc.err
+    return isinstance(exc, urllib.error.HTTPError) and exc.code == 429
+
+
+def _is_page1_429(exc, info=None, items_read=0):
+    """Indique si une exception est un HTTP 429 survenu des la page 1 (aucune donnee lue)."""
+    if isinstance(exc, PageError):
+        return False
+    if info and info.get("pages", 0) > 0:
+        return False
+    if items_read > 0:
+        return False
     return isinstance(exc, urllib.error.HTTPError) and exc.code == 429
 
 
@@ -398,7 +411,7 @@ def open_fetched_shop(gz_path):
         yield header, _iter_items()
 
 
-def run_fetch(shard, out_dir, budget_min=40, only=None):
+def run_fetch(shard, out_dir, budget_min=40, only=None, skip_existing=None, abort_burned=3, start_delay_max=0):
     """Mode lecture : lit un shard de boutiques sequentiellement vers DIR (sans state ni Discord)."""
     shard_idx, shard_total = parse_shard(shard)
     cfg = dict(DEFAULTS)
@@ -412,7 +425,7 @@ def run_fetch(shard, out_dir, budget_min=40, only=None):
     elif only is not None:
         only = set(only)
 
-    shops = []
+    candidates = []
     seen_doms = set()
     for niche in shops_cfg.get("niches", []):
         for shop in niche.get("shops", []):
@@ -423,11 +436,22 @@ def run_fetch(shard, out_dir, budget_min=40, only=None):
                 continue
             if not READERS.get(shop.get("platform", "shopify")):
                 continue
-            if not shop_in_shard(domain, shard_idx, shard_total):
-                continue
             seen_doms.add(domain)
-            shops.append(shop)
+            candidates.append(shop)
+
+    if skip_existing is not None:
+        missing = [
+            s for s in candidates
+            if not (skip_existing and os.path.exists(os.path.join(skip_existing, "%s.jsonl.gz" % s["domain"])))
+        ]
+        missing.sort(key=lambda s: s["domain"])
+        shops = [s for i, s in enumerate(missing) if i % shard_total == shard_idx]
+    else:
+        shops = [s for s in candidates if shop_in_shard(s["domain"], shard_idx, shard_total)]
     random.shuffle(shops)
+
+    if start_delay_max and start_delay_max > 0:
+        time.sleep(random.uniform(0, start_delay_max))
 
     t_start = time.time()
     budget_sec = float(budget_min) * 60.0
@@ -435,7 +459,7 @@ def run_fetch(shard, out_dir, budget_min=40, only=None):
     err_count = 0
     unread_count = 0
     total_items = 0
-    consecutive_429 = 0
+    consecutive_p1_429 = 0
 
     for idx, shop in enumerate(shops):
         domain = shop["domain"]
@@ -444,40 +468,37 @@ def run_fetch(shard, out_dir, budget_min=40, only=None):
             log("non lue : budget (%s)" % domain)
             continue
         if idx > 0:
-            if consecutive_429 >= 2:
-                log("pause 120s apres %d erreurs 429 consecutives" % consecutive_429)
-                time.sleep(120)
-                consecutive_429 = 0
-                if time.time() - t_start >= budget_sec:
-                    unread_count += 1
-                    log("non lue : budget (%s)" % domain)
-                    continue
-            else:
-                time.sleep(1)
+            time.sleep(1)
         reader = READERS[shop.get("platform", "shopify")]
         info = {}
+        items = []
         t0 = time.time()
         try:
-            if reader in (items_shopify, items_woo):
-                items = list(reader(shop, cfg, info))
-            else:
-                items = list(reader(shop, cfg))
+            gen = reader(shop, cfg, info) if reader in (items_shopify, items_woo) else reader(shop, cfg)
+            for it in gen:
+                items.append(it)
             elapsed = time.time() - t0
             write_fetched_shop(out_dir, domain, items, info.get("pages", 0), info.get("truncated"))
             n = len(items)
             ok_count += 1
             total_items += n
-            consecutive_429 = 0
+            consecutive_p1_429 = 0
             log("ok %s : %d articles en %ds" % (domain, n, elapsed))
         except Exception as e:  # noqa
             err_msg = " ".join(str(e).splitlines()).strip() or type(e).__name__
             write_fetch_error(out_dir, domain, err_msg)
             err_count += 1
-            if _is_http_429(e):
-                consecutive_429 += 1
-            else:
-                consecutive_429 = 0
             log("ERREUR %s : %s" % (domain, err_msg))
+            if _is_page1_429(e, info, len(items)):
+                consecutive_p1_429 += 1
+                if abort_burned and abort_burned > 0 and consecutive_p1_429 >= abort_burned:
+                    remaining = len(shops) - idx - 1
+                    unread_count += remaining
+                    log("IP bloquee : arret de la lecture (%d boutiques de suite en 429 des la page 1) ; %d boutiques non lues"
+                        % (consecutive_p1_429, remaining))
+                    break
+            else:
+                consecutive_p1_429 = 0
 
     log("lecture terminee : %d boutiques lues, %d en erreur, %d non lues, %d articles"
         % (ok_count, err_count, unread_count, total_items))
@@ -947,6 +968,9 @@ if __name__ == "__main__":
     parser.add_argument("--shard", help="shard au format I/N (requis avec --fetch)")
     parser.add_argument("--out", help="dossier de sortie des fichiers lus (requis avec --fetch)")
     parser.add_argument("--budget-min", type=float, default=40, help="budget de temps en minutes pour --fetch (defaut : 40)")
+    parser.add_argument("--skip-existing", metavar="DIR", help="ignorer les boutiques deja presentes dans DIR (*.jsonl.gz) en mode --fetch")
+    parser.add_argument("--abort-burned", type=int, default=3, metavar="N", help="arreter --fetch apres N erreurs 429 de suite des la page 1 (defaut : 3)")
+    parser.add_argument("--start-delay-max", type=float, default=0, metavar="S", help="delai aleatoire initial entre 0 et S secondes avant --fetch (defaut : 0)")
     parser.add_argument("--process", metavar="DIR", help="mode traitement depuis un dossier de fichiers .jsonl.gz")
     args = parser.parse_args()
     if args.fetch and args.process is not None:
@@ -958,7 +982,15 @@ if __name__ == "__main__":
             parse_shard(args.shard)
         except ValueError as e:
             parser.error(str(e))
-        run_fetch(args.shard, args.out, budget_min=args.budget_min, only=args.only)
+        run_fetch(
+            args.shard,
+            args.out,
+            budget_min=args.budget_min,
+            only=args.only,
+            skip_existing=args.skip_existing,
+            abort_burned=args.abort_burned,
+            start_delay_max=args.start_delay_max,
+        )
     elif args.test_discord:
         post_discord({"username": "Scanner bons plans", "content": "✅ Scanner de chutes de prix branché sur ce salon."}, False)
     elif args.process is not None:
