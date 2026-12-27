@@ -116,6 +116,8 @@ def heartbeat(db, cfg, today, total, dry):
 
 
 def main():
+    if sys.stdout is not None and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")  # la console Windows ne sait pas ecrire les emojis
     ap = argparse.ArgumentParser()
     ap.add_argument("--budget-min", type=float, default=100)
     ap.add_argument("--only")
@@ -170,10 +172,14 @@ def main():
             sc.log("trop de refus (429) : passage arrete, reprise au prochain")
             break
         time.sleep(pause)
-    db.execute("DELETE FROM items WHERE day<?", (sc._days_ago(45),))
-    db.execute("DELETE FROM market WHERE t<?", (time.time() - 7 * 86400,))
-    db.commit()
-    heartbeat(db, cfg, today if todo else "", len(shops), args.dry_run)
+    now_day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    last = db.execute("SELECT v FROM meta WHERE k='nettoyage'").fetchone()
+    if not last or last[0] != now_day:  # parcourt toute la base (plusieurs minutes sur la VM) : une fois par jour
+        db.execute("DELETE FROM items WHERE day<?", (sc._days_ago(45),))
+        db.execute("DELETE FROM market WHERE t<?", (time.time() - 7 * 86400,))
+        db.execute("INSERT OR REPLACE INTO meta VALUES('nettoyage',?)", (now_day,))
+        db.commit()
+    heartbeat(db, cfg, now_day, len(shops), args.dry_run)
     sc.log("passage termine : %d boutiques lues, %d en erreur, %d articles lus, %d alertes (%d fortes, %d a surveiller), %d min"
            % (ok, err, items, strong + watch, strong, watch, (time.time() - t0) / 60))
     db.close()

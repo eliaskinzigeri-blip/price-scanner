@@ -1,8 +1,8 @@
+# Secours, a lancer a la main : les boutiques bloquent la plupart des machines GitHub.
+# Le scanner tourne normalement sur la VM (vm_scanner.py).
 name: Scan des prix
 
 on:
-  schedule:
-    - cron: '17 */2 * * *'
   workflow_dispatch:
     inputs:
       chain:
