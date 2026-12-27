@@ -46,8 +46,10 @@ import ssl
 _CA = os.path.join(HERE, "cacert.pem")
 SSL_CTX = ssl.create_default_context(cafile=_CA) if os.path.exists(_CA) else ssl.create_default_context()
 
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+UA = "price-scanner/1.0 (+https://github.com/eliaskinzigeri-blip/price-scanner)"
+
+DOM_BITS = 10  # place reservee au numero de boutique dans l'index croise : 1024 boutiques maximum
+DOM_MASK = (1 << DOM_BITS) - 1
 
 DEFAULTS = {
     "min_drop": 0.70,          # baisse minimale vs prix habituel
@@ -541,12 +543,12 @@ def model_key(title):
 
 def market_prices(h, dom_id, n_doms, cur_market, prev_market):
     """Prix du meme modele dans les AUTRES boutiques (le plus bas par boutique).
-    Index plat (cle << 7 | numero de boutique) -> prix, pour tenir dans la petite RAM de la VM."""
+    Index plat (cle << DOM_BITS | numero de boutique) -> prix, pour tenir dans la petite RAM de la VM."""
     by_dom = {}
     for d in range(n_doms):
         if d == dom_id:
             continue
-        k = (h << 7) | d
+        k = (h << DOM_BITS) | d
         p = cur_market.get(k, prev_market.get(k))
         if p is not None:
             by_dom[d] = p
@@ -717,7 +719,7 @@ def process_shop(items, shop, niche, ratio, floor, cfg, items_state, alerts,
         it["compare_eur"] = compare
         h = model_key(it["title"]) if price >= 15 else None
         if h is not None:
-            k = (h << 7) | dom_id
+            k = (h << DOM_BITS) | dom_id
             if k not in cur_market or price < cur_market[k]:
                 cur_market[k] = round(price)
         st = items_state.get(it["key"])
@@ -819,13 +821,13 @@ def run(dry=False, only=None, process_dir=None):
     first_run = not items_state
     doms = sorted({s["domain"] for n in shops_cfg.get("niches", []) for s in n.get("shops", [])})
     dom_ids = {d: i for i, d in enumerate(doms)}
-    old_doms = state.get("market_doms", [])
+    old_doms = state.get("market_doms10", [])
     prev_market = {}
     for k, p in (state.get("market") or {}).items():  # renumeroter si la liste des boutiques a change
         k = int(k)
-        i = k & 127
+        i = k & DOM_MASK
         if i < len(old_doms) and old_doms[i] in dom_ids:
-            prev_market[((k >> 7) << 7) | dom_ids[old_doms[i]]] = p
+            prev_market[((k >> DOM_BITS) << DOM_BITS) | dom_ids[old_doms[i]]] = p
     cur_market = {}
     sent_strong = 0
     sent_watch = 0
@@ -970,9 +972,9 @@ def run(dry=False, only=None, process_dir=None):
     if scanned:
         seen_h = {}
         for k in cur_market:
-            seen_h[k >> 7] = seen_h.get(k >> 7, 0) + 1
-        state["market"] = {str(k): v for k, v in cur_market.items() if seen_h[k >> 7] >= 2}
-        state["market_doms"] = doms
+            seen_h[k >> DOM_BITS] = seen_h.get(k >> DOM_BITS, 0) + 1
+        state["market"] = {str(k): v for k, v in cur_market.items() if seen_h[k >> DOM_BITS] >= 2}
+        state["market_doms10"] = doms
         del seen_h
     save_json(STATE_FILE, state)
     sent = sent_strong + sent_watch
