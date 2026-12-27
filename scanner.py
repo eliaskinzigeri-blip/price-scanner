@@ -45,6 +45,9 @@ LOG_FILE = os.path.join(HERE, "scanner.log")
 import ssl
 _CA = os.path.join(HERE, "cacert.pem")
 SSL_CTX = ssl.create_default_context(cafile=_CA) if os.path.exists(_CA) else ssl.create_default_context()
+# Un contexte cree a la main n'annonce pas HTTP/1.1 (ALPN), contrairement au client standard de Python :
+# Cloudflare repondait alors 429 a toutes les requetes, quelle que soit l'adresse IP.
+SSL_CTX.set_alpn_protocols(["http/1.1"])
 
 UA = "price-scanner/1.0 (+https://github.com/eliaskinzigeri-blip/price-scanner)"
 
