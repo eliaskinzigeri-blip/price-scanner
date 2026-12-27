@@ -1,0 +1,33 @@
+name: Export de l'historique pour la VM
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: state-export
+          restore-keys: state-
+      - name: Conversion en SQLite
+        run: |
+          python3 - <<'PY'
+          import json, vm_scanner as vm
+          s = json.load(open('state.json')); db = vm.open_db('state.sqlite')
+          it = s['items']; vm.save_items(db, it)
+          db.executemany('INSERT INTO alerts VALUES(?,?)', ((k, json.dumps(v)) for k, v in s.get('alerts', {}).items()))
+          db.commit(); db.execute('PRAGMA journal_mode=DELETE'); db.close()
+          from collections import Counter
+          c = Counter(min(len(v['d']), 14) for v in it.values()); print('articles', len(it), '| 7 jours ou plus', sum(n for d, n in c.items() if d >= 7), '| 14 jours', c[14])
+          PY
+          gzip -1 state.sqlite && ls -l state.sqlite.gz && sha256sum state.sqlite.gz
+      - name: Publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view historique >/dev/null 2>&1 || gh release create historique --title "Historique des prix" --notes "Prix publics relevés, format SQLite."
+          gh release upload historique state.sqlite.gz --clobber
