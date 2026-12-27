@@ -1,0 +1,13 @@
+name: Test Discord
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Message de test sur le salon
+        run: |
+          [ -n "$DISCORD_WEBHOOK" ] || { echo "Secret DISCORD_WEBHOOK absent"; exit 1; }
+          python3 scanner.py --test-discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}

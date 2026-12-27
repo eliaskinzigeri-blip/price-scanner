@@ -195,7 +195,9 @@ def items_shopify(shop, cfg, info=None):
     pause = cfg.get("fetch_pause", DEFAULTS["fetch_pause"]) if cfg.get("_fetch_mode") else cfg["shopify_pause"]
     for page in range(1, max_p + 1):
         try:
-            data = _get_json("%s?limit=250&page=%d" % (base, page), cfg, page=page)
+            # pays force : sinon Shopify affiche les prix dans la devise du pays de la machine qui lit
+            country = "&country=%s" % shop["country"] if shop.get("country") else ""
+            data = _get_json("%s?limit=250&page=%d%s" % (base, page, country), cfg, page=page)
             if info is not None:
                 info["pages"] = page
             products = data.get("products") or []
@@ -411,8 +413,14 @@ def open_fetched_shop(gz_path):
         yield header, _iter_items()
 
 
-def run_fetch(shard, out_dir, budget_min=40, only=None, skip_existing=None, abort_burned=3, start_delay_max=0):
-    """Mode lecture : lit un shard de boutiques sequentiellement vers DIR (sans state ni Discord)."""
+def in_rotation(domain, group, groups):
+    """Groupe de rotation d'une boutique. Prefixe different du shard : les deux repartitions sont independantes."""
+    return zlib.crc32(("rotation:" + domain).encode()) % groups == group
+
+
+def run_fetch(shard, out_dir, budget_min=40, only=None, skip_existing=None, abort_burned=3, start_delay_max=0, rotate=None):
+    """Mode lecture : lit un shard de boutiques sequentiellement vers DIR (sans state ni Discord).
+    rotate="I/K" : ne lire que le groupe I des K groupes de boutiques (moins de requetes par passage)."""
     shard_idx, shard_total = parse_shard(shard)
     cfg = dict(DEFAULTS)
     cfg.update(load_json(SETTINGS_FILE, {}))
@@ -438,6 +446,11 @@ def run_fetch(shard, out_dir, budget_min=40, only=None, skip_existing=None, abor
                 continue
             seen_doms.add(domain)
             candidates.append(shop)
+
+    if rotate:
+        grp, groups = (int(x) for x in rotate.split("/"))
+        candidates = [s for s in candidates if in_rotation(s["domain"], grp % groups, groups)]
+        log("rotation : groupe %d/%d, %d boutiques" % (grp % groups, groups, len(candidates)))
 
     if skip_existing is not None:
         missing = [
@@ -656,6 +669,33 @@ def post_discord(payload, dry):
 
 # ---------------------------------------------------------------- passage principal
 
+def reset_if_currency_shift(items, shop, cfg, items_state):
+    """Si presque tous les prix d'une boutique bougent du meme facteur, c'est la devise affichee qui a change,
+    pas les prix : on efface l'historique de ces articles. Une promo generale affichee (prix barres) est conservee."""
+    seen, promos = [], 0
+    for it in items:
+        st = items_state.get(it["key"])
+        fx = cfg["fx"].get(it.get("currency") or shop.get("currency", "EUR"))
+        if not st or not st.get("d") or not it["price"] or it["price"] <= 0 or fx is None:
+            continue
+        old = statistics.median(st["d"])
+        if old <= 0:
+            continue
+        seen.append((it["key"], it["price"] * fx / old))
+        promos += bool(it["compare"] and it["compare"] * fx >= old * cfg["promo_match"] and it["compare"] > it["price"])
+    if len(seen) < 10:
+        return 0
+    mid = statistics.median(r for _, r in seen)
+    same = sum(1 for _, r in seen if abs(r / mid - 1) <= 0.05)
+    if abs(mid - 1) <= 0.06 or same < 0.6 * len(seen) or promos > 0.5 * len(seen):
+        return 0
+    for key, _ in seen:
+        items_state[key]["d"] = []
+        items_state[key]["day"] = ""
+    log("DEVISE %s : tous les prix multiplies par %.3f, historique de %d articles remis a zero" % (shop["domain"], mid, len(seen)))
+    return len(seen)
+
+
 def process_shop(items, shop, niche, ratio, floor, cfg, items_state, alerts,
                  dom_id, n_doms, cur_market, prev_market, today, watch_drop, dry):
     """Traite les articles d'une boutique (historique, marche croise, alertes)."""
@@ -748,6 +788,8 @@ def process_shop(items, shop, niche, ratio, floor, cfg, items_state, alerts,
         em = make_embed(it, niche, shop, usual, source, drop, resale, profit, c, cfg, level=level)
         if not post_discord({"username": "Scanner bons plans", "embeds": [em]}, dry):
             # message non parti : on n'enregistre pas l'alerte, elle sera retentee au prochain passage
+            log("NON ENVOYEE (%s) %s %.2f (habituel %.2f, -%d%%, benef %.0f)"
+                % (level, it["key"], price, usual, round(drop * 100), profit))
             if prev is None:
                 alerts.pop(it["key"], None)
             else:
@@ -821,6 +863,8 @@ def run(dry=False, only=None, process_dir=None):
             if os.path.exists(gz_path):
                 t0 = time.time()
                 try:
+                    with open_fetched_shop(gz_path) as (_, items):
+                        reset_if_currency_shift(items, shop, cfg, items_state)
                     with open_fetched_shop(gz_path) as (header, items):
                         if header.get("trunc"):
                             log("ATTENTION %s : catalogue tronque" % domain)
@@ -971,6 +1015,7 @@ if __name__ == "__main__":
     parser.add_argument("--skip-existing", metavar="DIR", help="ignorer les boutiques deja presentes dans DIR (*.jsonl.gz) en mode --fetch")
     parser.add_argument("--abort-burned", type=int, default=3, metavar="N", help="arreter --fetch apres N erreurs 429 de suite des la page 1 (defaut : 3)")
     parser.add_argument("--start-delay-max", type=float, default=0, metavar="S", help="delai aleatoire initial entre 0 et S secondes avant --fetch (defaut : 0)")
+    parser.add_argument("--rotate", metavar="I/K", help="avec --fetch : ne lire que le groupe I (modulo K) des boutiques")
     parser.add_argument("--process", metavar="DIR", help="mode traitement depuis un dossier de fichiers .jsonl.gz")
     args = parser.parse_args()
     if args.fetch and args.process is not None:
@@ -990,6 +1035,7 @@ if __name__ == "__main__":
             skip_existing=args.skip_existing,
             abort_burned=args.abort_burned,
             start_delay_max=args.start_delay_max,
+            rotate=args.rotate,
         )
     elif args.test_discord:
         post_discord({"username": "Scanner bons plans", "content": "✅ Scanner de chutes de prix branché sur ce salon."}, False)

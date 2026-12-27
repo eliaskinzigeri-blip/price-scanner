@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Lecture du shard ${{ matrix.shard }}/20
-        run: python3 scanner.py --fetch --shard ${{ matrix.shard }}/20 --out out --budget-min 40 --start-delay-max 240 --abort-burned 3
+        run: python3 scanner.py --fetch --shard ${{ matrix.shard }}/20 --out out --budget-min 40 --start-delay-max 240 --abort-burned 3 --rotate ${{ github.run_number }}/4
 
       - name: Envoi des fichiers du shard
         if: always()
@@ -63,7 +63,7 @@ jobs:
         run: mkdir -p out1
 
       - name: Rattrapage tour 2 du shard ${{ matrix.shard }}/20
-        run: python3 scanner.py --fetch --shard ${{ matrix.shard }}/20 --skip-existing out1 --out out --budget-min 28 --abort-burned 3
+        run: python3 scanner.py --fetch --shard ${{ matrix.shard }}/20 --skip-existing out1 --out out --budget-min 28 --abort-burned 3 --rotate ${{ github.run_number }}/4
 
       - name: Envoi des fichiers du shard (tour 2)
         if: always()
@@ -99,7 +99,7 @@ jobs:
         run: mkdir -p out1
 
       - name: Rattrapage tour 3 du shard ${{ matrix.shard }}/20
-        run: python3 scanner.py --fetch --shard ${{ matrix.shard }}/20 --skip-existing out1 --out out --budget-min 20 --abort-burned 3
+        run: python3 scanner.py --fetch --shard ${{ matrix.shard }}/20 --skip-existing out1 --out out --budget-min 20 --abort-burned 3 --rotate ${{ github.run_number }}/4
 
       - name: Envoi des fichiers du shard (tour 3)
         if: always()
