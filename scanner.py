@@ -528,6 +528,10 @@ _UNIT = re.compile(r"^\d+([.,]\d+)?(mm|cm|m|ml|cl|l|g|gr|kg|w|v|mah|ah|in|inch|h
 _MOD = {"pro", "plus", "max", "mini", "lite", "ii", "iii", "iv", "mk2", "mkii", "mk3", "se", "xl", "ultra", "deluxe", "v2", "v3"}
 
 
+# fiches de test laissees en ligne par les boutiques (les vinyles "test pressing" sont de vrais articles)
+_TEST = re.compile(r"\btest\b(?!\s*press)|\bdo not (buy|order)\b", re.I)
+
+
 def model_key(title):
     """Cle du modele : references alphanumeriques (ex. 'bsc200', 'rl18') + mots du type 'pro', 'mini'.
     Renvoie None si le titre n'a pas de reference melangeant lettres et chiffres (trop ambigu)."""
@@ -710,7 +714,7 @@ def process_shop(items, shop, niche, ratio, floor, cfg, items_state, alerts,
     sent_watch = 0
     for it in items:
         n += 1
-        if it["price"] is None or it["price"] <= 0:
+        if it["price"] is None or it["price"] <= 0 or _TEST.search(it["title"] or ""):
             continue
         c = it.get("currency") or cur
         fx = cfg["fx"].get(c)
